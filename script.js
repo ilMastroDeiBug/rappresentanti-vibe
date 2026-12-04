@@ -1,0 +1,1353 @@
+// Lista VIBE — Interactive Front-End Engine (Vanilla JS)
+
+const STORAGE_KEYS = {
+  votes: 'lista_vibe_votes_v2',
+  events: 'lista_vibe_events_v2',
+  rsvp: 'lista_vibe_rsvp_v2',
+  tickets: 'lista_vibe_tickets_v2',
+};
+
+const CANDIDATES = [
+  {
+    id: '01',
+    name: 'Nick Caminati',
+    role: 'Coordinamento Lista & Eventi',
+    plesso: 'ITT Pascal',
+    initial: 'NC',
+    handle: '@nickcaminati',
+    url: 'https://www.instagram.com/nickcaminati/',
+    quote: 'Organizzazione reale tra entrambi i plessi: poche promesse, date certe e risposte rapide.',
+  },
+  {
+    id: '02',
+    name: 'Davide Arfelli',
+    role: 'Tornei Sportivi & Logistica',
+    plesso: 'ITT Pascal',
+    initial: 'DA',
+    handle: '@davidearfelli',
+    url: 'https://www.instagram.com/davidearfelli/',
+    quote: 'Campionati natalizi e pasquali ben strutturati e una giornata finale che coinvolga ogni classe.',
+  },
+  {
+    id: '03',
+    name: 'Alessia Scarpetta',
+    role: 'Spazi Studio, Diritti & Benessere',
+    plesso: 'Liceo Comandini',
+    initial: 'AS',
+    handle: '@alessiascarpetta_',
+    url: 'https://www.instagram.com/alessiascarpetta_/',
+    quote: 'Biblioteca riaperta il pomeriggio e Care Box gratuite: attenzione concreta a chi vive la scuola.',
+  },
+  {
+    id: '04',
+    name: 'Marsid Salia',
+    role: 'Nightlife & Rete Inter-Istituto',
+    plesso: 'ITT Pascal',
+    initial: 'MS',
+    handle: '@marsidsalia',
+    url: 'https://www.instagram.com/marsidsalia/',
+    quote: 'Sinergia vera con le altre scuole superiori di Cesena e i migliori locali della Romagna.',
+  },
+  {
+    id: '05',
+    name: 'Alessandro Stortini',
+    role: 'Merch, 3D Lab & Sportello Digitale',
+    plesso: 'Liceo Comandini',
+    initial: 'AS',
+    handle: '@alessandro.stortinii',
+    url: 'https://www.instagram.com/alessandro.stortinii/',
+    quote: 'Progetti curati dagli studenti, merch di qualità e uno sportello trasparente attivo tutto l’anno.',
+  },
+];
+
+const PROPOSALS = [
+  {
+    num: '01',
+    cat: 'sport',
+    catLabel: 'Sport & Tornei',
+    title: 'Tornei Natalizi & Pasquali',
+    desc: 'Campionati interni di pallavolo, basket, calcetto e tennis tra classi del Pascal e del Comandini con tabellone aggiornato.',
+    baseVotes: 54,
+    steps: [
+      'Iscrizioni rapide per squadra direttamente online per ogni classe',
+      'Gironi mattutini dedicati nelle settimane pre-festive',
+      'Finali aperte al tifo d’istituto con trofeo Lista VIBE',
+    ],
+  },
+  {
+    num: '02',
+    cat: 'community',
+    catLabel: 'Merch & Stile',
+    title: 'Official VIBE Streetwear Drop',
+    desc: 'Capsule di felpe heavyweight e boxy tee con il patch ricamato ufficiale Lista VIBE e consegna gratuita a scuola.',
+    baseVotes: 49,
+    steps: [
+      'Campioni fisici disponibili in entrambi i plessi per provare la taglia',
+      'Prezzi accessibili grazie all’ordine collettivo d’istituto',
+      'Ritiro diretto in classe senza spese di spedizione',
+    ],
+  },
+  {
+    num: '03',
+    cat: 'nightlife',
+    catLabel: 'Nightlife Romagna',
+    title: 'Convenzioni Club & Discoteche',
+    desc: 'Collaborazioni ufficiali con i principali club di Cesena e Riviera con riduzioni bloccate e servizio navetta.',
+    baseVotes: 62,
+    steps: [
+      'Prevendite garantite tramite referenti ufficiali di lista',
+      'Navette andata e ritorno organizzate dai punti centrali',
+      'Serate invernali ed estive aperte agli studenti di entrambi i plessi',
+    ],
+  },
+  {
+    num: '04',
+    cat: 'nightlife',
+    catLabel: 'Rete Scuole',
+    title: 'Collabs Inter-Istituto Cittadine',
+    desc: 'Rete attiva con gli altri licei e istituti del territorio per realizzare tornei e grandi eventi su scala cittadina.',
+    baseVotes: 37,
+    steps: [
+      'Coordinamento costante tra i rappresentanti delle scuole di Cesena',
+      'Sfide sportive inter-istituto durante la primavera',
+      'Maxi-eventi condivisi di metà e fine anno scolastico',
+    ],
+  },
+  {
+    num: '05',
+    cat: 'sport',
+    catLabel: 'Closing Event',
+    title: 'VIBE Festival di Fine Anno',
+    desc: 'Giornata finale di giugno con finalissime sportive, musica dal vivo, area relax e saluto ufficiale alle quinte.',
+    baseVotes: 46,
+    steps: [
+      'Tornei conclusivi di calcio, volley e tennis tra indirizzi',
+      'DJ set curato dagli studenti e spazio ristoro',
+      'Galleria fotografica condivisa della giornata',
+    ],
+  },
+  {
+    num: '06',
+    cat: 'community',
+    catLabel: 'Format Speciali',
+    title: 'San Valentino Cross-School',
+    desc: 'Consegna rose, dediche anonime tra Pascal e Comandini e festa serale a tema per connettere gli studenti.',
+    baseVotes: 33,
+    steps: [
+      'Raccolta dediche digitale e nei corridoi nella settimana del 14 febbraio',
+      'Consegna coordinata in tutte le aule da parte dello staff VIBE',
+      'Evento serale con dress-code Midnight Blue & White',
+    ],
+  },
+  {
+    num: '07',
+    cat: 'scuola',
+    catLabel: 'Partecipazione',
+    title: 'Assemblee che Lasciano il Segno',
+    desc: 'Format dinamici con ospiti reali, dibattiti su attualità e diritti, musica live e microfono aperto agli studenti.',
+    baseVotes: 31,
+    steps: [
+      'Sondaggio aperto prima di ogni assemblea per scegliere temi e ospiti',
+      'Alternanza tra talk brevi, domande dal vivo e momenti creativi',
+      'Sintesi delle decisioni pubblicata subito sul portale',
+    ],
+  },
+  {
+    num: '08',
+    cat: 'scuola',
+    catLabel: 'Orientamento',
+    title: 'Career & Future Lab',
+    desc: 'Incontri pratici con aziende, università, ex-studenti e professionisti per orientarsi concretamente dopo il diploma.',
+    baseVotes: 24,
+    steps: [
+      'Percorsi dedicati sia agli indirizzi tecnici sia ai licei',
+      'Workshop pratici su CV, test d’ingresso, ITS e facoltà',
+      'Dialogo diretto con ex-studenti del Pascal–Comandini',
+    ],
+  },
+  {
+    num: '09',
+    cat: 'nightlife',
+    catLabel: 'Gran Gala',
+    title: 'Closing Party in Discoteca',
+    desc: 'La notte conclusiva dell’anno scolastico con ingresso agevolato e accesso prioritario per il nostro istituto.',
+    baseVotes: 44,
+    steps: [
+      'Scelta della location estiva tramite votazione studentesca',
+      'Bracciale prioritario riservato alle classi del Pascal–Comandini',
+      'Servizio fotografico gratuito per tutte le quinte e le classi',
+    ],
+  },
+  {
+    num: '10',
+    cat: 'scuola',
+    catLabel: 'Ascolto 24/7',
+    title: 'Sportello Segnalazioni Diretto',
+    desc: 'Canale digitale sempre aperto per segnalare guasti, aule fredde o criticità, anche in forma completamente anonima.',
+    baseVotes: 39,
+    steps: [
+      'Invio rapido da smartphone con generazione immediata di ticket',
+      'Confronto settimanale dei rappresentanti con presidenza e uffici',
+      'Aggiornamento pubblico dello stato di risoluzione sul sito',
+    ],
+  },
+  {
+    num: '11',
+    cat: 'scuola',
+    catLabel: 'Spazi Comuni',
+    title: 'Riapertura Biblioteca & Co-Study',
+    desc: 'Spazio biblioteca attivo anche il pomeriggio per studiare in gruppo, preparare progetti o attendere i trasporti.',
+    baseVotes: 41,
+    steps: [
+      'Fascia pomeridiana fissa concordata con la dirigenza',
+      'Tavoli attrezzati con punti di ricarica per portatili e tablet',
+      'Divisione tra area studio silenziosa e area progetti di gruppo',
+    ],
+  },
+  {
+    num: '12',
+    cat: 'community',
+    catLabel: 'Benessere & Cura',
+    title: 'Care Box Gratuite nei Bagni',
+    desc: 'Dispenser gratuiti e riforniti di assorbenti e beni essenziali nei bagni femminili di entrambi i plessi.',
+    baseVotes: 58,
+    steps: [
+      'Installazione ordinata dei dispenser su tutti i piani',
+      'Controllo scorte settimanale gestito dalle rappresentanti',
+      'Segnalazione rapida scorte esaurite direttamente dallo sportello',
+    ],
+  },
+];
+
+function offsetDateISO(daysFromToday) {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + daysFromToday);
+  return d.toISOString().slice(0, 10);
+}
+
+const DEFAULT_EVENTS = [
+  {
+    id: 'ev-1',
+    title: 'Presentazione Ufficiale Lista VIBE & Q&A',
+    cat: 'elezioni',
+    date: offsetDateISO(1),
+    place: '10:15 · Aula Magna Pascal & Comandini',
+    desc: 'Presentazione aperta dei 12 punti del programma, domande live dalle classi e distribuzione sticker ufficiali.',
+    rsvpCount: 86,
+  },
+  {
+    id: 'ev-2',
+    title: 'Election Day · Votazioni Rappresentanti',
+    cat: 'elezioni',
+    date: offsetDateISO(5),
+    place: '08:30 – 12:30 · Tutte le classi dei due plessi',
+    desc: 'Giornata ufficiale di voto per eleggere i Rappresentanti d’Istituto A.S. 2026/27.',
+    rsvpCount: 142,
+  },
+  {
+    id: 'ev-3',
+    title: 'VIBE Opening Night · Cobalt Club Party',
+    cat: 'festa',
+    date: offsetDateISO(12),
+    place: '22:30 · Club Riviera (Navette A/R da Cesena)',
+    desc: 'Prima grande serata studentesca della stagione in collaborazione con le scuole del territorio.',
+    rsvpCount: 214,
+  },
+  {
+    id: 'ev-4',
+    title: 'Assemblea d’Istituto · Talk, Musica & Diritti',
+    cat: 'assemblea',
+    date: offsetDateISO(21),
+    place: '09:00 · Palestra Centrale / Spazi Comuni',
+    desc: 'Nuovo format dinamico con ospiti esterni, microfono aperto agli studenti e set musicale dal vivo.',
+    rsvpCount: 119,
+  },
+  {
+    id: 'ev-5',
+    title: 'Winter Cup · Torneo Volley, Basket & Calcetto',
+    cat: 'torneo',
+    date: offsetDateISO(34),
+    place: '08:30 · Campi Sportivi d’Istituto',
+    desc: 'Sfide ad eliminazione diretta tra squadre del Pascal e del Comandini con premiazione finale.',
+    rsvpCount: 97,
+  },
+  {
+    id: 'ev-6',
+    title: 'Career & Future Lab · Incontro Post-Diploma',
+    cat: 'incontro',
+    date: offsetDateISO(46),
+    place: '11:00 · Laboratori & Aula Conferenze',
+    desc: 'Tavoli pratici con professionisti, universitari ed ex-studenti per scegliere con consapevolezza il proprio percorso.',
+    rsvpCount: 64,
+  },
+];
+
+const DEFAULT_TICKETS = [
+  {
+    code: 'VIBE-4812',
+    plesso: 'ITT Pascal',
+    type: 'Strutture & Aule',
+    author: 'Segnalazione Anonima · 3A',
+    text: 'Termosifone lato finestre al secondo piano ala Est poco caldo nelle prime due ore del mattino.',
+    status: 'PRESO IN CARICO',
+  },
+  {
+    code: 'VIBE-4795',
+    plesso: 'Liceo Comandini',
+    type: 'Didattica & Spazi',
+    author: 'Sara M. · 4C',
+    text: 'Sarebbe utile avere almeno due pomeriggi fissi con la biblioteca aperta fino alle 16:30 per studiare in gruppo.',
+    status: 'IN PROGRAMMA (#11)',
+  },
+  {
+    code: 'VIBE-4760',
+    plesso: 'Entrambi i plessi',
+    type: 'Proposta & Eventi',
+    author: 'Segnalazione Anonima',
+    text: 'Inserire anche un mini torneo di ping-pong durante la giornata sportiva invernale.',
+    status: 'APPROVATA',
+  },
+];
+
+const OFFENSIVE_REGEX =
+  /\b(cazz[oi]|vaffanculo|stronzo|stronza|stronzi|merda|puttana|troia|bastardo|bastarda|coglione|coglioni|fanculo|negro|frocio|handicappato|ritardato|porco\s*dio|dio\s*cane|madonna\s*puttana)\b/i;
+
+function escapeHtml(raw) {
+  return String(raw || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function loadJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveJson(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function initVibeApp() {
+  document.title = "Lista VIBE · Rappresentanti d'Istituto Pascal–Comandini";
+
+  const abortController = new AbortController();
+  const { signal } = abortController;
+
+  let isAdmin = false;
+  let rosterFilter = 'all';
+  let propostaCategory = 'all';
+  let propostaQuery = '';
+  let eventCategory = 'all';
+  let isAnonymousMode = false;
+  let selectedPlesso = 'ITT Pascal';
+  let selectedType = 'Strutture & Aule';
+  let mantraIndex = 0;
+  let footerTapCount = 0;
+  let footerTapTimer = null;
+  let toastTimer = null;
+
+  const votedMap = loadJson(STORAGE_KEYS.votes, {});
+  let eventsList = loadJson(STORAGE_KEYS.events, DEFAULT_EVENTS);
+  const rsvpMap = loadJson(STORAGE_KEYS.rsvp, {});
+  let ticketsList = loadJson(STORAGE_KEYS.tickets, DEFAULT_TICKETS);
+
+  const $ = (id) => document.getElementById(id);
+
+  function showToast(message) {
+    const toast = $('app-toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add('is-shown');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('is-shown');
+    }, 2500);
+  }
+
+  // ==================== NAVIGATION ====================
+  function navigateTo(viewName, updateHash = true) {
+    const validViews = ['home', 'proposte', 'eventi', 'badge', 'segnala'];
+    const target = validViews.includes(viewName) ? viewName : 'home';
+
+    validViews.forEach((v) => {
+      $(`view-${v}`)?.classList.toggle('is-visible', v === target);
+    });
+
+    document.querySelectorAll('.rail-nav__btn, .mobile-tab__btn').forEach((btn) => {
+      const active = btn.getAttribute('data-nav') === target;
+      btn.classList.toggle('is-active', active);
+      if (active) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
+
+    if (updateHash) {
+      window.history.replaceState(null, '', target === 'home' ? '#' : `#${target}`);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.querySelectorAll('[data-nav]').forEach((el) => {
+    el.addEventListener(
+      'click',
+      () => {
+        const dest = el.getAttribute('data-nav');
+        if (dest) navigateTo(dest);
+      },
+      { signal }
+    );
+    el.addEventListener(
+      'keydown',
+      (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && el.tagName !== 'BUTTON') {
+          e.preventDefault();
+          const dest = el.getAttribute('data-nav');
+          if (dest) navigateTo(dest);
+        }
+      },
+      { signal }
+    );
+  });
+
+  document.querySelectorAll('[data-suggest-idea]').forEach((btn) => {
+    btn.addEventListener(
+      'click',
+      () => {
+        navigateTo('segnala');
+        selectedType = 'Proposta & Eventi';
+        document.querySelectorAll('#seg-type-chips .choice-chip').forEach((chip) => {
+          chip.classList.toggle('is-active', chip.getAttribute('data-type-val') === selectedType);
+        });
+        setTimeout(() => $('seg-message')?.focus(), 180);
+      },
+      { signal }
+    );
+  });
+
+  // ==================== HERO POSTER INTERACTION ====================
+  const MANTRAS = [
+    'Prendiamo in mano la nostra scuola.',
+    'Pascal e Comandini, un’unica voce.',
+    'Eventi veri, spazi vivi, ascolto 24/7.',
+    'Lista VIBE · Elezioni 2026/27.',
+  ];
+
+  const heroPoster = $('hero-poster');
+  const crestFrame = $('poster-crest-frame');
+  const posterMantra = $('poster-mantra');
+
+  function pulsePoster() {
+    if (!heroPoster) return;
+    heroPoster.classList.remove('is-pulsing');
+    void heroPoster.offsetWidth;
+    heroPoster.classList.add('is-pulsing');
+    mantraIndex = (mantraIndex + 1) % MANTRAS.length;
+    if (posterMantra) posterMantra.textContent = MANTRAS[mantraIndex];
+  }
+
+  if (heroPoster) {
+    heroPoster.addEventListener('click', pulsePoster, { signal });
+    heroPoster.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          pulsePoster();
+        }
+      },
+      { signal }
+    );
+    heroPoster.addEventListener(
+      'pointermove',
+      (e) => {
+        if (!crestFrame || e.pointerType === 'touch') return;
+        const rect = heroPoster.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        crestFrame.style.transform = `rotateX(${(-ny * 14).toFixed(1)}deg) rotateY(${(nx * 14).toFixed(1)}deg)`;
+      },
+      { signal }
+    );
+    heroPoster.addEventListener(
+      'pointerleave',
+      () => {
+        if (crestFrame) crestFrame.style.transform = '';
+      },
+      { signal }
+    );
+  }
+
+  // ==================== DYNAMIC HOME WIDGETS SYNC ====================
+  function computeEventCountdown(dateStr) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const d = new Date(`${dateStr}T00:00:00`);
+    const diff = Math.round((d.getTime() - today.getTime()) / 86400000);
+    if (diff === 0) return { label: 'OGGI', cls: 'pill-tag--ok', diff };
+    if (diff === 1) return { label: 'DOMANI', cls: 'pill-tag--ok', diff };
+    if (diff > 1) return { label: `TRA ${diff} GIORNI`, cls: 'pill-tag--blue', diff };
+    return { label: 'CONCLUSO', cls: 'pill-tag--slate', diff };
+  }
+
+  function syncDashboardWidgets() {
+    // 1. Votes sum & top proposal
+    let totalVotes = 0;
+    let topProposal = PROPOSALS[0];
+    let topScore = -1;
+    PROPOSALS.forEach((p) => {
+      const score = p.baseVotes + (votedMap[p.num] ? 1 : 0);
+      totalVotes += score;
+      if (score > topScore) {
+        topScore = score;
+        topProposal = p;
+      }
+    });
+
+    if ($('home-metric-votes')) $('home-metric-votes').textContent = String(totalVotes);
+    if ($('total-votes-badge')) $('total-votes-badge').textContent = String(totalVotes);
+    if ($('home-top-title')) $('home-top-title').textContent = topProposal.title;
+    if ($('home-top-desc')) $('home-top-desc').textContent = topProposal.desc;
+    if ($('home-top-votes')) $('home-top-votes').textContent = `${topScore} VOTI`;
+
+    // 2. Next upcoming event (Home Bento + Sidebar Rail)
+    const sortedEvents = [...eventsList].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    const upcoming = sortedEvents.find((ev) => computeEventCountdown(ev.date).diff >= 0) || sortedEvents[0];
+    if (upcoming) {
+      const cd = computeEventCountdown(upcoming.date);
+      const rsvpTotal = (upcoming.rsvpCount || 20) + (rsvpMap[upcoming.id] ? 1 : 0);
+      if ($('home-next-countdown')) $('home-next-countdown').textContent = cd.label;
+      if ($('home-next-title')) $('home-next-title').textContent = upcoming.title;
+      if ($('home-next-meta')) $('home-next-meta').textContent = upcoming.place || 'Istituto Pascal–Comandini';
+      if ($('home-next-rsvp')) $('home-next-rsvp').textContent = `${rsvpTotal} studenti confermati`;
+      if ($('rail-next-title')) $('rail-next-title').textContent = upcoming.title;
+      if ($('rail-next-date')) $('rail-next-date').textContent = `${cd.label} · ${(upcoming.place || '').split('·')[0].trim()}`;
+    }
+
+    // 3. Tickets pill on Home
+    if ($('home-ticket-pill')) $('home-ticket-pill').textContent = `${ticketsList.length} TICKET`;
+  }
+
+  // ==================== ROSTER ====================
+  function renderRoster() {
+    const grid = $('roster-grid');
+    if (!grid) return;
+    const filtered = rosterFilter === 'all' ? CANDIDATES : CANDIDATES.filter((c) => c.plesso === rosterFilter);
+
+    grid.innerHTML = filtered
+      .map(
+        (c) => `
+      <article class="member-card">
+        <div class="member-card__top">
+          <div class="member-avatar">${escapeHtml(c.initial)}</div>
+          <div class="member-meta">
+            <h3>${escapeHtml(c.name)}</h3>
+            <div class="member-role">${escapeHtml(c.role)}</div>
+          </div>
+        </div>
+        <p class="member-quote">${escapeHtml(c.quote)}</p>
+        <div class="member-foot">
+          <span class="pill-tag pill-tag--slate">${escapeHtml(c.plesso)}</span>
+          <a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer" class="member-ig">
+            <span>${escapeHtml(c.handle)}</span>
+            <span>↗</span>
+          </a>
+        </div>
+      </article>
+    `
+      )
+      .join('');
+  }
+
+  $('roster-filter-bar')?.addEventListener(
+    'click',
+    (e) => {
+      const pill = e.target.closest('[data-plesso]');
+      if (!pill) return;
+      rosterFilter = pill.getAttribute('data-plesso') || 'all';
+      document.querySelectorAll('#roster-filter-bar .tab-pill').forEach((p) => {
+        p.classList.toggle('is-active', p === pill);
+      });
+      renderRoster();
+    },
+    { signal }
+  );
+
+  // ==================== FAQ ====================
+  $('faq-stack')?.addEventListener(
+    'click',
+    (e) => {
+      const btn = e.target.closest('.faq-btn');
+      if (!btn) return;
+      btn.closest('.faq-row')?.classList.toggle('is-open');
+    },
+    { signal }
+  );
+
+  // ==================== PROPOSTE ====================
+  function renderProposals() {
+    const grid = $('proposals-grid');
+    if (!grid) return;
+
+    const q = propostaQuery.trim().toLowerCase();
+    const items = PROPOSALS.filter((p) => {
+      const matchCat = propostaCategory === 'all' || p.cat === propostaCategory;
+      const matchQ =
+        !q ||
+        p.title.toLowerCase().includes(q) ||
+        p.desc.toLowerCase().includes(q) ||
+        p.catLabel.toLowerCase().includes(q);
+      return matchCat && matchQ;
+    });
+
+    const maxVotes = Math.max(
+      ...PROPOSALS.map((p) => p.baseVotes + (votedMap[p.num] ? 1 : 0)),
+      1
+    );
+
+    if (!items.length) {
+      grid.innerHTML = `
+        <div class="panel" style="grid-column: 1 / -1; padding: 2rem; text-align: center; color: var(--text-secondary)">
+          Nessuna proposta corrisponde alla ricerca. Prova un’altra parola chiave oppure invia la tua idea allo sportello.
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = items
+      .map((p) => {
+        const isVoted = Boolean(votedMap[p.num]);
+        const count = p.baseVotes + (isVoted ? 1 : 0);
+        const pct = Math.min(100, Math.max(18, Math.round((count / maxVotes) * 100)));
+
+        return `
+        <article class="proposal-card ${isVoted ? 'is-voted-card' : ''}">
+          <div class="proposal-head">
+            <span class="proposal-index">${escapeHtml(p.num)}</span>
+            <span class="pill-tag pill-tag--blue">${escapeHtml(p.catLabel)}</span>
+          </div>
+          <h3>${escapeHtml(p.title)}</h3>
+          <p>${escapeHtml(p.desc)}</p>
+          <div class="vote-meter" aria-hidden="true">
+            <div class="vote-meter__fill" style="width: ${pct}%"></div>
+          </div>
+          <div class="proposal-roadmap">
+            <ul class="roadmap-list">
+              ${p.steps
+                .map(
+                  (s, idx) =>
+                    `<li><span class="roadmap-step-num">${idx + 1}</span><span>${escapeHtml(s)}</span></li>`
+                )
+                .join('')}
+            </ul>
+          </div>
+          <div class="proposal-foot">
+            <button type="button" class="text-link-btn" data-toggle-roadmap="true">
+              Piano operativo +
+            </button>
+            <button type="button" class="support-btn ${isVoted ? 'is-voted' : ''}" data-vote-num="${escapeHtml(p.num)}">
+              <span>${isVoted ? 'Sostenuta ✓' : 'Supporta'}</span>
+              <span>· ${count}</span>
+            </button>
+          </div>
+        </article>
+      `;
+      })
+      .join('');
+
+    syncDashboardWidgets();
+  }
+
+  $('proposte-filter-bar')?.addEventListener(
+    'click',
+    (e) => {
+      const pill = e.target.closest('[data-cat]');
+      if (!pill) return;
+      propostaCategory = pill.getAttribute('data-cat') || 'all';
+      document.querySelectorAll('#proposte-filter-bar .tab-pill').forEach((p) => {
+        p.classList.toggle('is-active', p === pill);
+      });
+      renderProposals();
+    },
+    { signal }
+  );
+
+  $('proposte-search')?.addEventListener(
+    'input',
+    (e) => {
+      propostaQuery = e.target.value || '';
+      renderProposals();
+    },
+    { signal }
+  );
+
+  $('proposals-grid')?.addEventListener(
+    'click',
+    (e) => {
+      const voteBtn = e.target.closest('[data-vote-num]');
+      if (voteBtn) {
+        const num = voteBtn.getAttribute('data-vote-num');
+        if (!num) return;
+        votedMap[num] = !votedMap[num];
+        saveJson(STORAGE_KEYS.votes, votedMap);
+        renderProposals();
+        if (votedMap[num]) showToast(`Supporto registrato sulla proposta #${num}`);
+        return;
+      }
+
+      const roadmapBtn = e.target.closest('[data-toggle-roadmap]');
+      if (roadmapBtn) {
+        const card = roadmapBtn.closest('.proposal-card');
+        if (!card) return;
+        const opened = card.classList.toggle('is-open');
+        roadmapBtn.textContent = opened ? 'Nascondi piano −' : 'Piano operativo +';
+      }
+    },
+    { signal }
+  );
+
+  // ==================== STAFF DEMO MODE ====================
+  function syncAdminUI() {
+    document.querySelectorAll('[data-toggle-admin]').forEach((btn) => {
+      btn.classList.toggle('is-admin', isAdmin);
+    });
+    document.querySelectorAll('[data-admin-dot]').forEach((dot) => {
+      dot.classList.toggle('dot-live--ok', isAdmin);
+    });
+    document.querySelectorAll('[data-admin-label]').forEach((lbl) => {
+      const isMobile = Boolean(lbl.closest('.mobile-topbar'));
+      lbl.textContent = isAdmin ? (isMobile ? 'Attivo' : 'Staff Attivo') : isMobile ? 'Staff' : 'Demo Staff';
+    });
+
+    $('staff-event-console')?.classList.toggle('is-hidden', !isAdmin);
+    if ($('eventi-staff-btn-label')) {
+      $('eventi-staff-btn-label').textContent = isAdmin ? 'Chiudi Console Evento' : '+ Aggiungi Evento (Demo Staff)';
+    }
+    if ($('board-kicker')) {
+      $('board-kicker').textContent = isAdmin
+        ? 'Modalità Staff · Clicca stato per aggiornare'
+        : 'Bacheca Trasparenza';
+    }
+
+    renderEvents();
+    renderTickets();
+  }
+
+  function toggleAdmin() {
+    isAdmin = !isAdmin;
+    syncAdminUI();
+    showToast(isAdmin ? 'Console Demo Staff attivata' : 'Console Demo Staff disattivata');
+  }
+
+  document.querySelectorAll('[data-toggle-admin]').forEach((btn) => {
+    btn.addEventListener('click', toggleAdmin, { signal });
+  });
+
+  $('eventi-staff-btn')?.addEventListener(
+    'click',
+    () => {
+      isAdmin = !isAdmin;
+      syncAdminUI();
+      if (isAdmin) $('staff-event-console')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    },
+    { signal }
+  );
+
+  $('vibe-footer')?.addEventListener(
+    'click',
+    () => {
+      footerTapCount += 1;
+      clearTimeout(footerTapTimer);
+      if (footerTapCount >= 3) {
+        footerTapCount = 0;
+        if (!isAdmin) toggleAdmin();
+        navigateTo('eventi');
+      } else {
+        footerTapTimer = setTimeout(() => {
+          footerTapCount = 0;
+        }, 1000);
+      }
+    },
+    { signal }
+  );
+
+  // ==================== EVENTI / AGENDA ====================
+  const CAT_LABELS = {
+    festa: 'Festa & Nightlife',
+    assemblea: 'Assemblea',
+    torneo: 'Torneo Sportivo',
+    incontro: 'Workshop',
+    elezioni: 'Elezioni',
+  };
+
+  function downloadEventIcs(ev) {
+    const cleanDate = (ev.date || offsetDateISO(7)).replace(/-/g, '');
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Lista VIBE//Pascal Comandini//IT',
+      'BEGIN:VEVENT',
+      `UID:${ev.id}@listavibe.local`,
+      `DTSTART;VALUE=DATE:${cleanDate}`,
+      `SUMMARY:${ev.title} - Lista VIBE`,
+      `LOCATION:${ev.place || 'Istituto Pascal-Comandini'}`,
+      `DESCRIPTION:${(ev.desc || '').replace(/\n/g, ' ')}`,
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `lista-vibe-${ev.id}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('Promemoria calendario (.ics) scaricato');
+  }
+
+  function renderEvents() {
+    const timeline = $('agenda-timeline');
+    const featuredSlot = $('featured-event-slot');
+    if ($('rail-events-count')) $('rail-events-count').textContent = String(eventsList.length);
+
+    const sorted = [...eventsList].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+    // Featured Next Event Banner
+    if (featuredSlot) {
+      const nextEv = sorted.find((ev) => computeEventCountdown(ev.date).diff >= 0) || sorted[0];
+      if (nextEv) {
+        const cd = computeEventCountdown(nextEv.date);
+        const attending = Boolean(rsvpMap[nextEv.id]);
+        const rsvpCount = (nextEv.rsvpCount || 20) + (attending ? 1 : 0);
+        featuredSlot.innerHTML = `
+          <article class="panel-cobalt featured-event-banner">
+            <div>
+              <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.6rem">
+                <span class="pill-tag" style="background:rgba(255,255,255,0.18);color:#fff">${escapeHtml(cd.label)}</span>
+                <span style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#bfdbfe">
+                  ${escapeHtml(CAT_LABELS[nextEv.cat] || 'In evidenza')}
+                </span>
+              </div>
+              <h2 style="font-size:clamp(1.4rem,3.4vw,2rem);color:#fff;margin-bottom:0.35rem">${escapeHtml(nextEv.title)}</h2>
+              <p style="font-size:0.9rem;color:#dbeafe;margin-bottom:0.35rem">${escapeHtml(nextEv.place || '')}</p>
+              ${nextEv.desc ? `<p style="font-size:0.88rem;color:rgba(219,234,254,0.85);max-width:60ch">${escapeHtml(nextEv.desc)}</p>` : ''}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.55rem">
+              <button type="button" class="btn btn-dark-solid btn-sm" data-rsvp-id="${escapeHtml(nextEv.id)}">
+                ${attending ? 'Ci sarò ✓' : 'Partecipo'} · ${rsvpCount}
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" data-ics-id="${escapeHtml(nextEv.id)}" style="background:rgba(7,11,20,0.38);border-color:rgba(255,255,255,0.35)">
+                + Salva .ics
+              </button>
+            </div>
+          </article>
+        `;
+      } else {
+        featuredSlot.innerHTML = '';
+      }
+    }
+
+    if (!timeline) return;
+    const filtered = eventCategory === 'all' ? sorted : sorted.filter((ev) => ev.cat === eventCategory);
+
+    if (!filtered.length) {
+      timeline.innerHTML = `
+        <div class="panel" style="padding:2rem;text-align:center;color:var(--text-secondary)">
+          Nessun evento trovato in questa categoria.
+        </div>
+      `;
+      syncDashboardWidgets();
+      return;
+    }
+
+    timeline.innerHTML = filtered
+      .map((ev) => {
+        const evDate = new Date(`${ev.date}T12:00:00`);
+        const dayNum = Number.isNaN(evDate.getDate()) ? '--' : String(evDate.getDate()).padStart(2, '0');
+        const monthTxt = Number.isNaN(evDate.getDate())
+          ? 'EVT'
+          : evDate.toLocaleDateString('it-IT', { month: 'short' }).replace('.', '');
+        const cd = computeEventCountdown(ev.date);
+        const attending = Boolean(rsvpMap[ev.id]);
+        const totalRsvp = (ev.rsvpCount || 20) + (attending ? 1 : 0);
+
+        return `
+        <article class="agenda-row">
+          <div class="date-stamp">
+            <span class="date-stamp__day">${escapeHtml(dayNum)}</span>
+            <span class="date-stamp__month">${escapeHtml(monthTxt)}</span>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.35rem">
+              <span class="pill-tag pill-tag--blue">${escapeHtml(CAT_LABELS[ev.cat] || 'Evento')}</span>
+              <span class="pill-tag ${cd.cls}">${escapeHtml(cd.label)}</span>
+            </div>
+            <h3 style="font-size:1.15rem;color:#fff;margin-bottom:0.25rem">${escapeHtml(ev.title)}</h3>
+            <div style="font-size:0.82rem;font-weight:600;color:var(--blue-frost);margin-bottom:0.35rem">${escapeHtml(ev.place || 'Pascal–Comandini')}</div>
+            ${ev.desc ? `<p style="font-size:0.88rem;color:var(--text-secondary)">${escapeHtml(ev.desc)}</p>` : ''}
+          </div>
+          <div class="agenda-actions">
+            <button type="button" class="action-chip ${attending ? 'is-active' : ''}" data-rsvp-id="${escapeHtml(ev.id)}">
+              ${attending ? 'Ci sarò ✓' : 'Partecipo'} · ${totalRsvp}
+            </button>
+            <button type="button" class="action-chip" data-ics-id="${escapeHtml(ev.id)}">+ Calendario</button>
+            ${
+              isAdmin
+                ? `<button type="button" class="action-chip action-chip--danger" data-del-ev="${escapeHtml(ev.id)}">Elimina</button>`
+                : ''
+            }
+          </div>
+        </article>
+      `;
+      })
+      .join('');
+
+    syncDashboardWidgets();
+  }
+
+  $('eventi-filter-bar')?.addEventListener(
+    'click',
+    (e) => {
+      const pill = e.target.closest('[data-evcat]');
+      if (!pill) return;
+      eventCategory = pill.getAttribute('data-evcat') || 'all';
+      document.querySelectorAll('#eventi-filter-bar .tab-pill').forEach((p) => {
+        p.classList.toggle('is-active', p === pill);
+      });
+      renderEvents();
+    },
+    { signal }
+  );
+
+  function handleEventActionClick(e) {
+    const rsvpBtn = e.target.closest('[data-rsvp-id]');
+    if (rsvpBtn) {
+      const id = rsvpBtn.getAttribute('data-rsvp-id');
+      if (!id) return;
+      rsvpMap[id] = !rsvpMap[id];
+      saveJson(STORAGE_KEYS.rsvp, rsvpMap);
+      renderEvents();
+      if (rsvpMap[id]) showToast('Partecipazione confermata');
+      return;
+    }
+
+    const icsBtn = e.target.closest('[data-ics-id]');
+    if (icsBtn) {
+      const id = icsBtn.getAttribute('data-ics-id');
+      const ev = eventsList.find((item) => item.id === id);
+      if (ev) downloadEventIcs(ev);
+      return;
+    }
+
+    const delBtn = e.target.closest('[data-del-ev]');
+    if (delBtn && isAdmin) {
+      const id = delBtn.getAttribute('data-del-ev');
+      eventsList = eventsList.filter((item) => item.id !== id);
+      saveJson(STORAGE_KEYS.events, eventsList);
+      renderEvents();
+      showToast('Evento rimosso dal calendario');
+    }
+  }
+
+  $('agenda-timeline')?.addEventListener('click', handleEventActionClick, { signal });
+  $('featured-event-slot')?.addEventListener('click', handleEventActionClick, { signal });
+
+  const evDateInput = $('ev-date');
+  if (evDateInput && !evDateInput.value) evDateInput.value = offsetDateISO(10);
+
+  $('create-event-form')?.addEventListener(
+    'submit',
+    (e) => {
+      e.preventDefault();
+      const titleEl = $('ev-title');
+      const catEl = $('ev-cat');
+      const dateEl = $('ev-date');
+      const placeEl = $('ev-place');
+      const descEl = $('ev-desc');
+
+      const title = (titleEl?.value || '').trim();
+      const date = (dateEl?.value || '').trim();
+      const place = (placeEl?.value || '').trim();
+      const desc = (descEl?.value || '').trim();
+      const cat = catEl?.value || 'festa';
+
+      if (!title || !date) {
+        showToast('Inserisci almeno titolo e data dell’evento');
+        titleEl?.focus();
+        return;
+      }
+
+      eventsList = [
+        {
+          id: `ev-${Date.now()}`,
+          title,
+          cat,
+          date,
+          place: place || 'Istituto Pascal–Comandini',
+          desc,
+          rsvpCount: 1,
+        },
+        ...eventsList,
+      ];
+      saveJson(STORAGE_KEYS.events, eventsList);
+      if (titleEl) titleEl.value = '';
+      if (placeEl) placeEl.value = '';
+      if (descEl) descEl.value = '';
+      renderEvents();
+      showToast('Evento pubblicato in agenda');
+    },
+    { signal }
+  );
+
+  // ==================== 3D BADGECOVER & MERCH STUDIO ====================
+  const badgeStage = $('badge-stage');
+  const badgeRig = $('badge-rig');
+  const badgeCase = $('badge-case');
+
+  if (badgeStage && badgeRig) {
+    badgeRig.style.transform = 'rotateX(5deg) rotateY(-9deg)';
+    badgeStage.addEventListener(
+      'pointermove',
+      (e) => {
+        const rect = badgeStage.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        badgeRig.style.transform = `rotateX(${(-ny * 22).toFixed(1)}deg) rotateY(${(nx * 26).toFixed(1)}deg)`;
+      },
+      { signal }
+    );
+    badgeStage.addEventListener(
+      'pointerleave',
+      () => {
+        badgeRig.style.transform = 'rotateX(5deg) rotateY(-9deg)';
+      },
+      { signal }
+    );
+  }
+
+  $('badge-finish-picker')?.addEventListener(
+    'click',
+    (e) => {
+      const chip = e.target.closest('[data-finish]');
+      if (!chip || !badgeCase) return;
+      badgeCase.setAttribute('data-finish', chip.getAttribute('data-finish') || 'cobalt');
+      document.querySelectorAll('#badge-finish-picker .swatch-chip').forEach((c) => {
+        c.classList.toggle('is-active', c === chip);
+      });
+    },
+    { signal }
+  );
+
+  $('badge-custom-name')?.addEventListener(
+    'input',
+    (e) => {
+      const out = $('preview-badge-name');
+      if (out) out.textContent = (e.target.value || 'STUDENTE VIBE').toUpperCase();
+    },
+    { signal }
+  );
+
+  $('badge-custom-class')?.addEventListener(
+    'input',
+    (e) => {
+      const out = $('preview-badge-class');
+      const val = (e.target.value || 'PASCAL · COMANDINI').toUpperCase();
+      if (out) out.textContent = `CLASSE ${val} · EDIZIONE VIBE`;
+    },
+    { signal }
+  );
+
+  $('badge-pack-select')?.addEventListener(
+    'change',
+    (e) => {
+      const pill = $('badge-price-pill');
+      if (pill) pill.textContent = e.target.value.toUpperCase();
+    },
+    { signal }
+  );
+
+  $('reserve-badge-btn')?.addEventListener(
+    'click',
+    () => {
+      const name = ($('badge-custom-name')?.value || 'Studente').trim();
+      const pack = $('badge-pack-select')?.value || '3€';
+      showToast(`Prenotazione simulata per ${name} (${pack})`);
+    },
+    { signal }
+  );
+
+  $('hoodie-color-picker')?.addEventListener(
+    'click',
+    (e) => {
+      const chip = e.target.closest('[data-hoodie-color]');
+      if (!chip) return;
+      const fill = chip.getAttribute('data-hoodie-color') || '#172554';
+      $('hoodie-svg-body')?.setAttribute('fill', fill);
+      document.querySelectorAll('#hoodie-color-picker .swatch-chip').forEach((c) => {
+        c.classList.toggle('is-active', c === chip);
+      });
+    },
+    { signal }
+  );
+
+  document.querySelectorAll('[data-merch-sizes]').forEach((group) => {
+    group.addEventListener(
+      'click',
+      (e) => {
+        const btn = e.target.closest('.size-btn');
+        if (!btn) return;
+        group.querySelectorAll('.size-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+      },
+      { signal }
+    );
+  });
+
+  document.querySelectorAll('[data-merch-notify]').forEach((btn) => {
+    btn.addEventListener(
+      'click',
+      () => {
+        const item = btn.getAttribute('data-merch-notify') || 'Merch VIBE';
+        const card = btn.closest('article');
+        const size = card?.querySelector('.size-btn.is-active')?.textContent || 'M';
+        showToast(`Avviso Drop salvato: ${item} (Taglia ${size})`);
+      },
+      { signal }
+    );
+  });
+
+  // ==================== SEGNALAZIONI & TICKET BOARD ====================
+  function setSubmissionMode(anon) {
+    isAnonymousMode = anon;
+    $('mode-signed-btn')?.classList.toggle('is-active', !anon);
+    $('mode-anon-btn')?.classList.toggle('is-active', anon);
+    $('signed-identity-row')?.classList.toggle('is-hidden', anon);
+    $('anon-shield-note')?.classList.toggle('is-hidden', !anon);
+  }
+
+  $('mode-signed-btn')?.addEventListener('click', () => setSubmissionMode(false), { signal });
+  $('mode-anon-btn')?.addEventListener('click', () => setSubmissionMode(true), { signal });
+
+  $('seg-plesso-chips')?.addEventListener(
+    'click',
+    (e) => {
+      const chip = e.target.closest('[data-plesso-val]');
+      if (!chip) return;
+      selectedPlesso = chip.getAttribute('data-plesso-val') || 'ITT Pascal';
+      document.querySelectorAll('#seg-plesso-chips .choice-chip').forEach((c) => {
+        c.classList.toggle('is-active', c === chip);
+      });
+    },
+    { signal }
+  );
+
+  $('seg-type-chips')?.addEventListener(
+    'click',
+    (e) => {
+      const chip = e.target.closest('[data-type-val]');
+      if (!chip) return;
+      selectedType = chip.getAttribute('data-type-val') || 'Strutture & Aule';
+      document.querySelectorAll('#seg-type-chips .choice-chip').forEach((c) => {
+        c.classList.toggle('is-active', c === chip);
+      });
+    },
+    { signal }
+  );
+
+  function countWords(str) {
+    const t = str.trim();
+    return t ? t.split(/\s+/).length : 0;
+  }
+
+  const segMessage = $('seg-message');
+  const wordCounter = $('seg-word-counter');
+  const wordBar = $('seg-word-bar');
+  const errorBox = $('seg-error-box');
+  const errorText = $('seg-error-text');
+  const successBox = $('seg-success-box');
+  const ticketCodeEl = $('seg-ticket-code');
+
+  segMessage?.addEventListener(
+    'input',
+    () => {
+      const words = countWords(segMessage.value);
+      if (wordCounter) {
+        wordCounter.textContent = `${words} / 500 parole`;
+        wordCounter.style.color = words > 500 ? 'var(--status-err)' : 'var(--text-secondary)';
+      }
+      if (wordBar) {
+        wordBar.style.width = `${Math.min(100, (words / 500) * 100)}%`;
+        wordBar.style.backgroundColor = words > 500 ? 'var(--status-err)' : 'var(--blue-ice)';
+      }
+      errorBox?.classList.add('is-hidden');
+    },
+    { signal }
+  );
+
+  function renderTickets() {
+    const list = $('tickets-list');
+    if ($('tickets-count-pill')) $('tickets-count-pill').textContent = `${ticketsList.length} TICKET`;
+    if (!list) return;
+
+    list.innerHTML = ticketsList
+      .slice(0, 8)
+      .map((t, index) => {
+        const isOk = t.status === 'RISOLTO' || t.status === 'APPROVATA';
+        const pillCls = isOk ? 'pill-tag--ok' : t.status === 'PRESO IN CARICO' ? 'pill-tag--blue' : 'pill-tag--ice';
+        return `
+        <article class="ticket-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem">
+            <span style="font-family:var(--font-display);font-size:0.78rem;font-weight:700;color:var(--blue-frost)">
+              #${escapeHtml(t.code)} · ${escapeHtml(t.plesso)}
+            </span>
+            <button
+              type="button"
+              class="pill-tag ${pillCls}"
+              data-cycle-ticket="${index}"
+              style="cursor:${isAdmin ? 'pointer' : 'default'}"
+              title="${isAdmin ? 'Clicca per aggiornare lo stato del ticket' : ''}"
+            >
+              ${escapeHtml(t.status)}
+            </button>
+          </div>
+          <p style="font-size:0.88rem;color:var(--text-primary);line-height:1.48;margin-bottom:0.5rem">${escapeHtml(t.text)}</p>
+          <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--text-muted)">
+            <span>${escapeHtml(t.type)}</span>
+            <span>${escapeHtml(t.author)}</span>
+          </div>
+        </article>
+      `;
+      })
+      .join('');
+
+    syncDashboardWidgets();
+  }
+
+  $('tickets-list')?.addEventListener(
+    'click',
+    (e) => {
+      if (!isAdmin) return;
+      const btn = e.target.closest('[data-cycle-ticket]');
+      if (!btn) return;
+      const idx = Number(btn.getAttribute('data-cycle-ticket'));
+      const item = ticketsList[idx];
+      if (!item) return;
+      const states = ['IN ANALISI', 'PRESO IN CARICO', 'RISOLTO'];
+      item.status = states[(states.indexOf(item.status) + 1) % states.length];
+      saveJson(STORAGE_KEYS.tickets, ticketsList);
+      renderTickets();
+      showToast(`Ticket #${item.code}: ${item.status}`);
+    },
+    { signal }
+  );
+
+  $('segnalazione-form')?.addEventListener(
+    'submit',
+    (e) => {
+      e.preventDefault();
+      successBox?.classList.add('is-hidden');
+
+      const nameVal = ($('seg-name')?.value || '').trim();
+      const classVal = ($('seg-class')?.value || '').trim();
+      const msgVal = (segMessage?.value || '').trim();
+      const words = countWords(msgVal);
+
+      if (!isAnonymousMode && !nameVal) {
+        if (errorText) errorText.textContent = 'Inserisci nome e cognome oppure passa a "100% Anonimo".';
+        errorBox?.classList.remove('is-hidden');
+        $('seg-name')?.focus();
+        return;
+      }
+
+      if (msgVal.length < 8) {
+        if (errorText) errorText.textContent = 'Aggiungi qualche dettaglio in più per aiutarci a capire la richiesta.';
+        errorBox?.classList.remove('is-hidden');
+        segMessage?.focus();
+        return;
+      }
+
+      if (words > 500) {
+        if (errorText) errorText.textContent = 'Hai superato il limite massimo di 500 parole.';
+        errorBox?.classList.remove('is-hidden');
+        return;
+      }
+
+      if (OFFENSIVE_REGEX.test(`${nameVal} ${classVal} ${msgVal}`)) {
+        if (errorText) errorText.textContent = 'Linguaggio offensivo rilevato: riscrivi la segnalazione in modo costruttivo.';
+        errorBox?.classList.remove('is-hidden');
+        return;
+      }
+
+      errorBox?.classList.add('is-hidden');
+      const code = `VIBE-${Math.floor(1000 + Math.random() * 9000)}`;
+      const authorLabel = isAnonymousMode
+        ? 'Segnalazione Anonima'
+        : `${nameVal}${classVal ? ` · ${classVal.toUpperCase()}` : ''}`;
+
+      ticketsList = [
+        {
+          code,
+          plesso: selectedPlesso,
+          type: selectedType,
+          author: authorLabel,
+          text: msgVal,
+          status: 'IN ANALISI',
+        },
+        ...ticketsList,
+      ];
+      saveJson(STORAGE_KEYS.tickets, ticketsList);
+      renderTickets();
+
+      if (ticketCodeEl) ticketCodeEl.textContent = `#${code}`;
+      successBox?.classList.remove('is-hidden');
+      if (segMessage) segMessage.value = '';
+      if (wordCounter) wordCounter.textContent = '0 / 500 parole';
+      if (wordBar) wordBar.style.width = '0%';
+      showToast(`Ticket #${code} registrato`);
+    },
+    { signal }
+  );
+
+  $('copy-ticket-btn')?.addEventListener(
+    'click',
+    async () => {
+      const code = ticketCodeEl?.textContent || '';
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast(`Codice ${code} copiato`);
+      } catch {
+        showToast(`Ricevuta: ${code}`);
+      }
+    },
+    { signal }
+  );
+
+  // Initial Render
+  renderRoster();
+  renderProposals();
+  renderEvents();
+  renderTickets();
+
+  const initialHash = window.location.hash.replace('#', '').trim();
+  if (initialHash && ['home', 'proposte', 'eventi', 'badge', 'segnala'].includes(initialHash)) {
+    navigateTo(initialHash, false);
+  }
+
+  return () => {
+    abortController.abort();
+    clearTimeout(footerTapTimer);
+    clearTimeout(toastTimer);
+  };
+}
