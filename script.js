@@ -1,4 +1,8 @@
-// Lista VIBE — Interactive Front-End Engine (Vanilla JS)
+import { MERCH_CATALOG, MERCH_SIZES } from './merch-catalog.js';
+
+const MERCH_STORE_URL = 'https://script.google.com/macros/s/AKfycbywrT14t_Jw_sCfAqKOcyTX_bvzPgG6HVPcRmKsnSAcinWMGG9EMiGk-98C_NHjHWXGhA/exec';
+
+// Rappresentanti VIBE — Interactive Front-End Engine (Vanilla JS)
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
 import {
@@ -38,61 +42,43 @@ const auth = getAuth(firebaseApp);
 
 const STORAGE_KEYS = {
   votes: 'lista_vibe_votes_v2',
-  events: 'lista_vibe_events_v2',
   rsvp: 'lista_vibe_rsvp_v2',
-  tickets: 'lista_vibe_tickets_v2',
 };
 
-const CANDIDATES = [
+const REPRESENTATIVES = [
   {
     id: '01',
     name: 'Nick Caminati',
-    role: 'Coordinamento Lista & Eventi',
+    role: "Rappresentante d'Istituto",
     plesso: 'ITT Pascal',
     initial: 'NC',
     handle: '@nickcaminati',
     url: 'https://www.instagram.com/nickcaminati/',
-    quote: 'Organizzazione reale tra entrambi i plessi: poche promesse, date certe e risposte rapide.',
   },
   {
     id: '02',
-    name: 'Davide Arfelli',
-    role: 'Tornei Sportivi & Logistica',
-    plesso: 'ITT Pascal',
-    initial: 'DA',
-    handle: '@davidearfelli',
-    url: 'https://www.instagram.com/davidearfelli/',
-    quote: 'Campionati natalizi e pasquali ben strutturati e una giornata finale che coinvolga ogni classe.',
+    name: 'Noemi Giorgetti',
+    role: "Rappresentante d'Istituto",
+    initial: 'NG',
+    handle: '@noemi.giorgettii',
+    url: 'https://www.instagram.com/noemi.giorgettii/',
   },
   {
     id: '03',
     name: 'Alessia Scarpetta',
-    role: 'Spazi Studio, Diritti & Benessere',
+    role: "Rappresentante d'Istituto",
     plesso: 'Liceo Comandini',
     initial: 'AS',
     handle: '@alessiascarpetta_',
     url: 'https://www.instagram.com/alessiascarpetta_/',
-    quote: 'Biblioteca riaperta il pomeriggio e Care Box gratuite: attenzione concreta a chi vive la scuola.',
   },
   {
     id: '04',
-    name: 'Marsid Salia',
-    role: 'Nightlife & Rete Inter-Istituto',
-    plesso: 'ITT Pascal',
-    initial: 'MS',
-    handle: '@marsidsalia',
-    url: 'https://www.instagram.com/marsidsalia/',
-    quote: 'Sinergia vera con le altre scuole superiori di Cesena e i migliori locali della Romagna.',
-  },
-  {
-    id: '05',
-    name: 'Alessandro Stortini',
-    role: 'Merch, 3D Lab & Sportello Digitale',
-    plesso: 'Liceo Comandini',
-    initial: 'AS',
-    handle: '@alessandro.stortinii',
-    url: 'https://www.instagram.com/alessandro.stortinii/',
-    quote: 'Progetti curati dagli studenti, merch di qualità e uno sportello trasparente attivo tutto l’anno.',
+    name: 'Noemi Sordano',
+    role: "Rappresentante d'Istituto",
+    initial: 'NS',
+    handle: '@noemi.sordano',
+    url: 'https://www.instagram.com/noemi.sordano/',
   },
 ];
 
@@ -107,7 +93,7 @@ const PROPOSALS = [
     steps: [
       'Iscrizioni rapide per squadra direttamente online per ogni classe',
       'Gironi mattutini dedicati nelle settimane pre-festive',
-      'Finali aperte al tifo d’istituto con trofeo Lista VIBE',
+      'Finali aperte al tifo d’istituto con trofeo dei Rappresentanti VIBE',
     ],
   },
   {
@@ -115,7 +101,7 @@ const PROPOSALS = [
     cat: 'community',
     catLabel: 'Merch & Stile',
     title: 'Official VIBE Streetwear Drop',
-    desc: 'Capsule di felpe heavyweight e boxy tee con il patch ricamato ufficiale Lista VIBE e consegna gratuita a scuola.',
+    desc: 'Vetrina della collezione dei Rappresentanti VIBE per Pascal e Comandini. Catalogo e ordini sullo store ufficiale.',
     baseVotes: 49,
     steps: [
       'Campioni fisici disponibili in entrambi i plessi per provare la taglia',
@@ -131,7 +117,7 @@ const PROPOSALS = [
     desc: 'Collaborazioni ufficiali con i principali club di Cesena e Riviera con riduzioni bloccate e servizio navetta.',
     baseVotes: 62,
     steps: [
-      'Prevendite garantite tramite referenti ufficiali di lista',
+      'Prevendite garantite tramite rappresentanti d’Istituto',
       'Navette andata e ritorno organizzate dai punti centrali',
       'Serate invernali ed estive aperte agli studenti di entrambi i plessi',
     ],
@@ -167,12 +153,12 @@ const PROPOSALS = [
     cat: 'community',
     catLabel: 'Format Speciali',
     title: 'San Valentino Cross-School',
-    desc: 'Consegna rose, dediche anonime tra Pascal e Comandini e festa serale a tema per connettere gli studenti.',
+    desc: 'Consegna rose, dediche tra Pascal e Comandini e festa serale a tema per connettere gli studenti.',
     baseVotes: 33,
     steps: [
       'Raccolta dediche digitale e nei corridoi nella settimana del 14 febbraio',
       'Consegna coordinata in tutte le aule da parte dello staff VIBE',
-      'Evento serale con dress-code Midnight Blue & White',
+      'Evento serale con dress-code Black & White',
     ],
   },
   {
@@ -219,7 +205,7 @@ const PROPOSALS = [
     cat: 'scuola',
     catLabel: 'Ascolto 24/7',
     title: 'Sportello Segnalazioni Diretto',
-    desc: 'Canale digitale sempre aperto per segnalare guasti, aule fredde o criticità, anche in forma completamente anonima.',
+    desc: 'Sportello studenti per segnalare guasti, aule fredde o altre criticità.',
     baseVotes: 39,
     steps: [
       'Invio rapido da smartphone con generazione immediata di ticket',
@@ -262,89 +248,7 @@ function offsetDateISO(daysFromToday) {
   return d.toISOString().slice(0, 10);
 }
 
-const DEFAULT_EVENTS = [
-  {
-    id: 'ev-1',
-    title: 'Presentazione Ufficiale Lista VIBE & Q&A',
-    cat: 'elezioni',
-    date: offsetDateISO(1),
-    place: '10:15 · Aula Magna Pascal & Comandini',
-    desc: 'Presentazione aperta dei 12 punti del programma, domande live dalle classi e distribuzione sticker ufficiali.',
-    rsvpCount: 86,
-  },
-  {
-    id: 'ev-2',
-    title: 'Election Day · Votazioni Rappresentanti',
-    cat: 'elezioni',
-    date: offsetDateISO(5),
-    place: '08:30 – 12:30 · Tutte le classi dei due plessi',
-    desc: 'Giornata ufficiale di voto per eleggere i Rappresentanti d’Istituto A.S. 2026/27.',
-    rsvpCount: 142,
-  },
-  {
-    id: 'ev-3',
-    title: 'VIBE Opening Night · Cobalt Club Party',
-    cat: 'festa',
-    date: offsetDateISO(12),
-    place: '22:30 · Club Riviera (Navette A/R da Cesena)',
-    desc: 'Prima grande serata studentesca della stagione in collaborazione con le scuole del territorio.',
-    rsvpCount: 214,
-  },
-  {
-    id: 'ev-4',
-    title: 'Assemblea d’Istituto · Talk, Musica & Diritti',
-    cat: 'assemblea',
-    date: offsetDateISO(21),
-    place: '09:00 · Palestra Centrale / Spazi Comuni',
-    desc: 'Nuovo format dinamico con ospiti esterni, microfono aperto agli studenti e set musicale dal vivo.',
-    rsvpCount: 119,
-  },
-  {
-    id: 'ev-5',
-    title: 'Winter Cup · Torneo Volley, Basket & Calcetto',
-    cat: 'torneo',
-    date: offsetDateISO(34),
-    place: '08:30 · Campi Sportivi d’Istituto',
-    desc: 'Sfide ad eliminazione diretta tra squadre del Pascal e del Comandini con premiazione finale.',
-    rsvpCount: 97,
-  },
-  {
-    id: 'ev-6',
-    title: 'Career & Future Lab · Incontro Post-Diploma',
-    cat: 'incontro',
-    date: offsetDateISO(46),
-    place: '11:00 · Laboratori & Aula Conferenze',
-    desc: 'Tavoli pratici con professionisti, universitari ed ex-studenti per scegliere con consapevolezza il proprio percorso.',
-    rsvpCount: 64,
-  },
-];
-
-const DEFAULT_TICKETS = [
-  {
-    code: 'VIBE-4812',
-    plesso: 'ITT Pascal',
-    type: 'Strutture & Aule',
-    author: 'Segnalazione Anonima · 3A',
-    text: 'Termosifone lato finestre al secondo piano ala Est poco caldo nelle prime due ore del mattino.',
-    status: 'PRESO IN CARICO',
-  },
-  {
-    code: 'VIBE-4795',
-    plesso: 'Liceo Comandini',
-    type: 'Didattica & Spazi',
-    author: 'Sara M. · 4C',
-    text: 'Sarebbe utile avere almeno due pomeriggi fissi con la biblioteca aperta fino alle 16:30 per studiare in gruppo.',
-    status: 'IN PROGRAMMA (#11)',
-  },
-  {
-    code: 'VIBE-4760',
-    plesso: 'Entrambi i plessi',
-    type: 'Proposta & Eventi',
-    author: 'Segnalazione Anonima',
-    text: 'Inserire anche un mini torneo di ping-pong durante la giornata sportiva invernale.',
-    status: 'APPROVATA',
-  },
-];
+const REMOVED_EVENT_IDS = new Set(['ev-2', 'ev-3', 'ev-4', 'ev-5', 'ev-6']);
 
 const OFFENSIVE_TERMS = [
   'cazzo', 'cazzi', 'vaffanculo', 'stronzo', 'stronza', 'stronzi', 'merda',
@@ -389,6 +293,8 @@ function staffLoginErrorMessage(error) {
       return 'Aggiungi il dominio del sito a Authentication → Settings → Authorized domains.';
     case 'auth/invalid-api-key':
       return 'Configurazione Firebase non valida: controlla il progetto e la Web API key.';
+    case 'invalid-argument':
+      return 'Richiesta Firestore non valida: verifica il percorso e l’ID del documento di controllo.';
     case 'auth/too-many-requests':
       return 'Troppi tentativi: attendi e riprova.';
     case 'auth/network-request-failed':
@@ -465,9 +371,14 @@ function saveJson(key, value) {
   }
 }
 
-export function initVibeApp() {
-  document.title = "Lista VIBE · Rappresentanti d'Istituto Pascal–Comandini";
+function loadRsvp() {
+  const saved = loadJson(STORAGE_KEYS.rsvp, {}) || {};
+  const current = Object.fromEntries(Object.entries(saved).filter(([id]) => !REMOVED_EVENT_IDS.has(id)));
+  if (Object.keys(current).length !== Object.keys(saved).length) saveJson(STORAGE_KEYS.rsvp, current);
+  return current;
+}
 
+export function initVibeApp() {
   const abortController = new AbortController();
   const { signal } = abortController;
 
@@ -480,7 +391,6 @@ export function initVibeApp() {
   let propostaCategory = 'all';
   let propostaQuery = '';
   let eventCategory = 'all';
-  let isAnonymousMode = false;
   let selectedPlesso = 'ITT Pascal';
   let selectedType = 'Strutture & Aule';
   let mantraIndex = 0;
@@ -489,9 +399,9 @@ export function initVibeApp() {
   let toastTimer = null;
 
   const votedMap = loadJson(STORAGE_KEYS.votes, {});
-  let eventsList = loadJson(STORAGE_KEYS.events, DEFAULT_EVENTS);
-  const rsvpMap = loadJson(STORAGE_KEYS.rsvp, {});
-  let ticketsList = loadJson(STORAGE_KEYS.tickets, DEFAULT_TICKETS);
+  let eventsList = [];
+  const rsvpMap = loadRsvp();
+  let ticketsList = [];
 
   const $ = (id) => document.getElementById(id);
 
@@ -518,6 +428,25 @@ export function initVibeApp() {
     { signal }
   );
 
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const revealObserver = typeof IntersectionObserver === 'function' && new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting }) => {
+      if (!isIntersecting) return;
+      target.classList.remove('will-reveal');
+      if (!motionPreference.matches) target.classList.add('is-revealed');
+      revealObserver.unobserve(target);
+    });
+  }, { threshold: 0.06 });
+
+  function observeReveals(root) {
+    if (!revealObserver || motionPreference.matches) return;
+    root.querySelectorAll('[data-reveal]:not(.is-revealed, .will-reveal)').forEach((element, index) => {
+      element.style.setProperty('--reveal-delay', `${(index % 4) * 55}ms`);
+      element.classList.add('will-reveal');
+      revealObserver.observe(element);
+    });
+  }
+
   function showToast(message) {
     const toast = $('app-toast');
     if (!toast) return;
@@ -529,23 +458,6 @@ export function initVibeApp() {
     }, 2500);
   }
 
-  const anonymousNotice = $('anon-shield-note');
-  if (anonymousNotice) {
-    anonymousNotice.innerHTML =
-      '<strong>Anonimato attivo:</strong> nome e classe non vengono salvati. Il messaggio resta riservato allo Staff; la bacheca pubblica mostra solo codice e stato. Non inserire dati personali nel testo.';
-  }
-  document.querySelectorAll('.faq-row').forEach((row) => {
-    const question = row.querySelector('.faq-btn')?.textContent || '';
-    const answer = row.querySelector('.faq-body');
-    if (!answer) return;
-    if (question.includes('Le segnalazioni anonime sono davvero riservate?')) {
-      answer.textContent =
-        'In modalità anonima nome e classe non vengono salvati. Il messaggio è visibile solo allo Staff; nella bacheca pubblica compaiono solo codice e stato. Evita comunque di inserire dati personali nel testo.';
-    } else if (question.includes('Come posso provare le funzioni dei rappresentanti?')) {
-      answer.textContent =
-        'Accedi dal pulsante Staff con un account autorizzato. Solo gli account Staff abilitati possono pubblicare o rimuovere eventi e aggiornare lo stato dei ticket.';
-    }
-  });
   $('vibe-footer')?.setAttribute('title', 'Triplo tap per aprire l’accesso Staff');
 
   // ==================== NAVIGATION ====================
@@ -567,7 +479,8 @@ export function initVibeApp() {
     if (updateHash) {
       window.history.replaceState(null, '', target === 'home' ? '#' : `#${target}`);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    observeReveals($('view-' + target));
   }
 
   document.querySelectorAll('[data-nav]').forEach((el) => {
@@ -609,10 +522,10 @@ export function initVibeApp() {
 
   // ==================== HERO POSTER INTERACTION ====================
   const MANTRAS = [
-    'Prendiamo in mano la nostra scuola.',
     'Pascal e Comandini, un’unica voce.',
-    'Eventi veri, spazi vivi, ascolto 24/7.',
-    'Lista VIBE · Elezioni 2026/27.',
+    'Idee e proposte per migliorare la scuola.',
+    'Lo sportello studenti è aperto 24/7.',
+    'Rappresentanti VIBE · Pascal e Comandini.',
   ];
 
   const heroPoster = $('hero-poster');
@@ -643,7 +556,7 @@ export function initVibeApp() {
     heroPoster.addEventListener(
       'pointermove',
       (e) => {
-        if (!crestFrame || e.pointerType === 'touch') return;
+        if (!crestFrame || e.pointerType === 'touch' || motionPreference.matches) return;
         const rect = heroPoster.getBoundingClientRect();
         const nx = (e.clientX - rect.left) / rect.width - 0.5;
         const ny = (e.clientY - rect.top) / rect.height - 0.5;
@@ -668,43 +581,47 @@ export function initVibeApp() {
     const diff = Math.round((d.getTime() - today.getTime()) / 86400000);
     if (diff === 0) return { label: 'OGGI', cls: 'pill-tag--ok', diff };
     if (diff === 1) return { label: 'DOMANI', cls: 'pill-tag--ok', diff };
-    if (diff > 1) return { label: `TRA ${diff} GIORNI`, cls: 'pill-tag--blue', diff };
+    if (diff > 1) return { label: `TRA ${diff} GIORNI`, cls: 'pill-tag--solid', diff };
     return { label: 'CONCLUSO', cls: 'pill-tag--slate', diff };
   }
 
+  function getFeaturedEvent(sortedEvents) {
+    return sortedEvents.find((event) => computeEventCountdown(event.date).diff >= 0) || sortedEvents.at(-1);
+  }
+
   function syncDashboardWidgets() {
-    // 1. Votes sum & top proposal
-    let totalVotes = 0;
+    // 1. Proposal support total and most-supported proposal
+    let proposalSupportTotal = 0;
     let topProposal = PROPOSALS[0];
     let topScore = -1;
     PROPOSALS.forEach((p) => {
       const score = p.baseVotes + (votedMap[p.num] ? 1 : 0);
-      totalVotes += score;
+      proposalSupportTotal += score;
       if (score > topScore) {
         topScore = score;
         topProposal = p;
       }
     });
 
-    if ($('home-metric-votes')) $('home-metric-votes').textContent = String(totalVotes);
-    if ($('total-votes-badge')) $('total-votes-badge').textContent = String(totalVotes);
+    if ($('total-votes-badge')) $('total-votes-badge').textContent = String(proposalSupportTotal);
     if ($('home-top-title')) $('home-top-title').textContent = topProposal.title;
     if ($('home-top-desc')) $('home-top-desc').textContent = topProposal.desc;
     if ($('home-top-votes')) $('home-top-votes').textContent = `${topScore} VOTI`;
 
     // 2. Next upcoming event (Home Bento + Sidebar Rail)
     const sortedEvents = [...eventsList].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-    const upcoming = sortedEvents.find((ev) => computeEventCountdown(ev.date).diff >= 0) || sortedEvents[0];
-    if (upcoming) {
-      const cd = computeEventCountdown(upcoming.date);
-      const rsvpTotal = (upcoming.rsvpCount || 20) + (rsvpMap[upcoming.id] ? 1 : 0);
-      if ($('home-next-countdown')) $('home-next-countdown').textContent = cd.label;
-      if ($('home-next-title')) $('home-next-title').textContent = upcoming.title;
-      if ($('home-next-meta')) $('home-next-meta').textContent = upcoming.place || 'Istituto Pascal–Comandini';
-      if ($('home-next-rsvp')) $('home-next-rsvp').textContent = `${rsvpTotal} studenti confermati`;
-      if ($('rail-next-title')) $('rail-next-title').textContent = upcoming.title;
-      if ($('rail-next-date')) $('rail-next-date').textContent = `${cd.label} · ${(upcoming.place || '').split('·')[0].trim()}`;
-    }
+    const featuredEvent = getFeaturedEvent(sortedEvents);
+    const status = featuredEvent ? computeEventCountdown(featuredEvent.date).label : '';
+    const meta = featuredEvent?.place || '';
+    $('rail-events-count').textContent = String(eventsList.length);
+    $('home-next-countdown').textContent = status;
+    $('home-next-countdown').classList.toggle('is-hidden', !status);
+    $('home-next-title').textContent = featuredEvent?.title || 'Nessun evento in calendario';
+    $('home-next-meta').textContent = meta;
+    $('home-next-rsvp').textContent = featuredEvent && rsvpMap[featuredEvent.id] ? 'Hai confermato su questo dispositivo' : '';
+    $('rail-next-title').textContent = featuredEvent?.title || 'Nessun evento in calendario';
+    const timeLabel = meta.match(/^\d{1,2}:\d{2}/)?.[0];
+    $('rail-next-date').textContent = [status, timeLabel].filter(Boolean).join(' · ');
 
     // 3. Tickets pill on Home
     if ($('home-ticket-pill')) $('home-ticket-pill').textContent = `${ticketsList.length} TICKET`;
@@ -714,12 +631,10 @@ export function initVibeApp() {
   function renderRoster() {
     const grid = $('roster-grid');
     if (!grid) return;
-    const filtered = rosterFilter === 'all' ? CANDIDATES : CANDIDATES.filter((c) => c.plesso === rosterFilter);
-
-    grid.innerHTML = filtered
+    grid.innerHTML = REPRESENTATIVES
       .map(
         (c) => `
-      <article class="member-card">
+      <article class="member-card" data-reveal>
         <div class="member-card__top">
           <div class="member-avatar">${escapeHtml(c.initial)}</div>
           <div class="member-meta">
@@ -727,9 +642,8 @@ export function initVibeApp() {
             <div class="member-role">${escapeHtml(c.role)}</div>
           </div>
         </div>
-        <p class="member-quote">${escapeHtml(c.quote)}</p>
         <div class="member-foot">
-          <span class="pill-tag pill-tag--slate">${escapeHtml(c.plesso)}</span>
+          ${c.plesso ? '<span class="pill-tag pill-tag--slate">' + escapeHtml(c.plesso) + '</span>' : ''}
           <a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer" class="member-ig">
             <span>${escapeHtml(c.handle)}</span>
             <span>↗</span>
@@ -739,21 +653,8 @@ export function initVibeApp() {
     `
       )
       .join('');
+    observeReveals(grid);
   }
-
-  $('roster-filter-bar')?.addEventListener(
-    'click',
-    (e) => {
-      const pill = e.target.closest('[data-plesso]');
-      if (!pill) return;
-      rosterFilter = pill.getAttribute('data-plesso') || 'all';
-      document.querySelectorAll('#roster-filter-bar .tab-pill').forEach((p) => {
-        p.classList.toggle('is-active', p === pill);
-      });
-      renderRoster();
-    },
-    { signal }
-  );
 
   // ==================== FAQ ====================
   $('faq-stack')?.addEventListener(
@@ -806,7 +707,7 @@ export function initVibeApp() {
         <article class="proposal-card ${isVoted ? 'is-voted-card' : ''}">
           <div class="proposal-head">
             <span class="proposal-index">${escapeHtml(p.num)}</span>
-            <span class="pill-tag pill-tag--blue">${escapeHtml(p.catLabel)}</span>
+            <span class="pill-tag pill-tag--solid">${escapeHtml(p.catLabel)}</span>
           </div>
           <h3>${escapeHtml(p.title)}</h3>
           <p>${escapeHtml(p.desc)}</p>
@@ -912,8 +813,8 @@ export function initVibeApp() {
     }
     if ($('board-kicker')) {
       $('board-kicker').textContent = isAdmin
-        ? 'Modalità Staff · Clicca stato per aggiornare'
-        : 'Bacheca Trasparenza';
+        ? 'Area Staff · Dettagli riservati'
+        : 'Bacheca pubblica';
     }
 
     renderEvents();
@@ -985,15 +886,19 @@ export function initVibeApp() {
           }
 
           if (submitButton) submitButton.disabled = true;
+          let phase = 'auth';
           try {
             await signInWithEmailAndPassword(auth, email, password);
-            await getDoc(doc(db, 'segnalazioni', '__staff_access_probe__'));
+            phase = 'firestore';
+            await getDoc(doc(db, 'segnalazioni', 'staff-auth-probe-v1'));
             authDialog?.close();
             showToast('Accesso Staff effettuato');
           } catch (error) {
-            console.error('Firebase Staff sign-in failed:', error);
+            console.error(`Firebase Staff ${phase} check failed:`, error);
             if (errorBox) {
-              errorBox.textContent = staffLoginErrorMessage(error);
+              errorBox.textContent = phase === 'firestore'
+                ? `Autenticazione riuscita, ma la verifica dei permessi Firestore è fallita: ${staffLoginErrorMessage(error)}`
+                : staffLoginErrorMessage(error);
               errorBox.classList.remove('is-hidden');
             }
           } finally {
@@ -1068,37 +973,45 @@ export function initVibeApp() {
     festa: 'Festa & Nightlife',
     assemblea: 'Assemblea',
     torneo: 'Torneo Sportivo',
-    incontro: 'Workshop',
-    elezioni: 'Elezioni',
+    incontro: 'Incontro',
   };
 
+  function escapeIcs(text) {
+    return normalizePlainText(text)
+      .replace(/\\/g, '\\\\')
+      .replace(/\r\n|\r|\n/g, '\\n')
+      .replace(/,/g, '\\,')
+      .replace(/;/g, '\\;');
+  }
+
   function downloadEventIcs(ev) {
-    const escapeIcsText = (value) =>
-      normalizePlainText(value)
-        .replace(/\\/g, '\\\\')
-        .replace(/\r\n|\r|\n/g, '\\n')
-        .replace(/,/g, '\\,')
-        .replace(/;/g, '\\;');
     const cleanDate = (ev.date || offsetDateISO(7)).replace(/-/g, '');
+    const time = (ev.place || '').match(/^([01]?\d|2[0-3]):([0-5]\d)\b/);
+    const start = time
+      ? 'DTSTART:' + cleanDate + 'T' + time[1].padStart(2, '0') + time[2] + '00'
+      : 'DTSTART;VALUE=DATE:' + cleanDate;
+    const stamp = new Date().toISOString().replaceAll('-', '').replaceAll(':', '').replace(/\.\d{3}Z$/, 'Z');
     const ics = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//Lista VIBE//Pascal Comandini//IT',
+      'PRODID:-//Rappresentanti VIBE//Pascal Comandini//IT',
       'BEGIN:VEVENT',
-      `UID:${escapeIcsText(`${ev.id}@listavibe.local`)}`,
-      `DTSTART;VALUE=DATE:${cleanDate}`,
-      `SUMMARY:${escapeIcsText(`${ev.title} - Lista VIBE`)}`,
-      `LOCATION:${escapeIcsText(ev.place || 'Istituto Pascal-Comandini')}`,
-      `DESCRIPTION:${escapeIcsText(ev.desc || '')}`,
+      'UID:' + escapeIcs(`${ev.id}@listavibe.local`),
+      'DTSTAMP:' + stamp,
+      start,
+      'SUMMARY:' + escapeIcs(ev.title),
+      'LOCATION:' + escapeIcs((ev.place || 'Istituto Pascal-Comandini').replace(/^\d{1,2}:\d{2}\s*·\s*/, '')),
+      'DESCRIPTION:' + escapeIcs(ev.desc || ''),
       'END:VEVENT',
       'END:VCALENDAR',
+      '',
     ].join('\r\n');
 
     const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `lista-vibe-${ev.id}.ics`;
+    a.download = `rappresentanti-vibe-${ev.id}.ics`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -1109,35 +1022,34 @@ export function initVibeApp() {
   function renderEvents() {
     const timeline = $('agenda-timeline');
     const featuredSlot = $('featured-event-slot');
-    if ($('rail-events-count')) $('rail-events-count').textContent = String(eventsList.length);
 
     const sorted = [...eventsList].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
     // Featured Next Event Banner
     if (featuredSlot) {
-      const nextEv = sorted.find((ev) => computeEventCountdown(ev.date).diff >= 0) || sorted[0];
+      const nextEv = getFeaturedEvent(sorted);
       if (nextEv) {
         const cd = computeEventCountdown(nextEv.date);
         const attending = Boolean(rsvpMap[nextEv.id]);
-        const rsvpCount = (nextEv.rsvpCount || 20) + (attending ? 1 : 0);
+
         featuredSlot.innerHTML = `
-          <article class="panel-cobalt featured-event-banner">
+          <article class="panel-featured featured-event-banner">
             <div>
               <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.6rem">
-                <span class="pill-tag" style="background:rgba(255,255,255,0.18);color:#fff">${escapeHtml(cd.label)}</span>
-                <span style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#bfdbfe">
+                <span class="pill-tag pill-tag--event">${escapeHtml(cd.label)}</span>
+                <span style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#FFFFFF">
                   ${escapeHtml(CAT_LABELS[nextEv.cat] || 'In evidenza')}
                 </span>
               </div>
-              <h2 style="font-size:clamp(1.4rem,3.4vw,2rem);color:#fff;margin-bottom:0.35rem">${escapeHtml(nextEv.title)}</h2>
-              <p style="font-size:0.9rem;color:#dbeafe;margin-bottom:0.35rem">${escapeHtml(nextEv.place || '')}</p>
-              ${nextEv.desc ? `<p style="font-size:0.88rem;color:rgba(219,234,254,0.85);max-width:60ch">${escapeHtml(nextEv.desc)}</p>` : ''}
+              <h2 style="font-size:clamp(1.4rem,3.4vw,2rem);color:#FFFFFF;margin-bottom:0.35rem">${escapeHtml(nextEv.title)}</h2>
+              <p style="font-size:0.9rem;color:#FFFFFF;margin-bottom:0.35rem">${escapeHtml(nextEv.place || '')}</p>
+              ${nextEv.desc ? `<p style="font-size:0.88rem;color:rgba(255, 255, 255, 0.85);max-width:60ch">${escapeHtml(nextEv.desc)}</p>` : ''}
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:0.55rem">
-              <button type="button" class="btn btn-dark-solid btn-sm" data-rsvp-id="${escapeHtml(nextEv.id)}">
-                ${attending ? 'Ci sarò ✓' : 'Partecipo'} · ${rsvpCount}
+              <button type="button" class="btn btn-primary btn-sm" data-rsvp-id="${escapeHtml(nextEv.id)}">
+                ${attending ? 'Ci sarò ✓' : 'Partecipo'}
               </button>
-              <button type="button" class="btn btn-outline btn-sm" data-ics-id="${escapeHtml(nextEv.id)}" style="background:rgba(7,11,20,0.38);border-color:rgba(255,255,255,0.35)">
+              <button type="button" class="btn btn-outline btn-sm" data-ics-id="${escapeHtml(nextEv.id)}" style="background:rgba(0, 0, 0, 0.38)">
                 + Salva .ics
               </button>
             </div>
@@ -1170,7 +1082,7 @@ export function initVibeApp() {
           : evDate.toLocaleDateString('it-IT', { month: 'short' }).replace('.', '');
         const cd = computeEventCountdown(ev.date);
         const attending = Boolean(rsvpMap[ev.id]);
-        const totalRsvp = (ev.rsvpCount || 20) + (attending ? 1 : 0);
+
 
         return `
         <article class="agenda-row">
@@ -1180,16 +1092,16 @@ export function initVibeApp() {
           </div>
           <div>
             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.35rem">
-              <span class="pill-tag pill-tag--blue">${escapeHtml(CAT_LABELS[ev.cat] || 'Evento')}</span>
+              <span class="pill-tag pill-tag--solid">${escapeHtml(CAT_LABELS[ev.cat] || 'Evento')}</span>
               <span class="pill-tag ${cd.cls}">${escapeHtml(cd.label)}</span>
             </div>
-            <h3 style="font-size:1.15rem;color:#fff;margin-bottom:0.25rem">${escapeHtml(ev.title)}</h3>
-            <div style="font-size:0.82rem;font-weight:600;color:var(--blue-frost);margin-bottom:0.35rem">${escapeHtml(ev.place || 'Pascal–Comandini')}</div>
+            <h3 style="font-size:1.15rem;color:#FFFFFF;margin-bottom:0.25rem">${escapeHtml(ev.title)}</h3>
+            <div style="font-size:0.82rem;font-weight:600;color:var(--accent-text);margin-bottom:0.35rem">${escapeHtml(ev.place || 'Pascal–Comandini')}</div>
             ${ev.desc ? `<p style="font-size:0.88rem;color:var(--text-secondary)">${escapeHtml(ev.desc)}</p>` : ''}
           </div>
           <div class="agenda-actions">
             <button type="button" class="action-chip ${attending ? 'is-active' : ''}" data-rsvp-id="${escapeHtml(ev.id)}">
-              ${attending ? 'Ci sarò ✓' : 'Partecipo'} · ${totalRsvp}
+              ${attending ? 'Ci sarò ✓' : 'Partecipo'}
             </button>
             <button type="button" class="action-chip" data-ics-id="${escapeHtml(ev.id)}">+ Calendario</button>
             ${
@@ -1228,7 +1140,7 @@ export function initVibeApp() {
       rsvpMap[id] = !rsvpMap[id];
       saveJson(STORAGE_KEYS.rsvp, rsvpMap);
       renderEvents();
-      if (rsvpMap[id]) showToast('Partecipazione confermata');
+      if (rsvpMap[id]) showToast('Partecipazione salvata su questo dispositivo');
       return;
     }
 
@@ -1337,30 +1249,39 @@ export function initVibeApp() {
     { signal }
   );
 
-  // ==================== 3D BADGECOVER & MERCH STUDIO ====================
-  const badgeStage = $('badge-stage');
-  const badgeRig = $('badge-rig');
-  const badgeCase = $('badge-case');
+  const badgeGallery = $('badge-gallery-dialog');
+  $('badge-gallery-open')?.addEventListener('click', () => badgeGallery.showModal(), { signal });
 
-  if (badgeStage && badgeRig) {
-    badgeRig.style.transform = 'rotateX(5deg) rotateY(-9deg)';
-    badgeStage.addEventListener(
-      'pointermove',
-      (e) => {
-        const rect = badgeStage.getBoundingClientRect();
-        const nx = (e.clientX - rect.left) / rect.width - 0.5;
-        const ny = (e.clientY - rect.top) / rect.height - 0.5;
-        badgeRig.style.transform = `rotateX(${(-ny * 22).toFixed(1)}deg) rotateY(${(nx * 26).toFixed(1)}deg)`;
-      },
-      { signal }
-    );
-    badgeStage.addEventListener(
-      'pointerleave',
-      () => {
-        badgeRig.style.transform = 'rotateX(5deg) rotateY(-9deg)';
-      },
-      { signal }
-    );
+  const merchGrid = $('merch-grid');
+  function renderMerch() {
+    const products = MERCH_CATALOG[$('merch-school').value] || [];
+    merchGrid.innerHTML = products.map((product) => {
+      const { name, price, category, images, description, url } = product;
+      const variants = Object.entries(images);
+      const [color, photo] = variants[0];
+      return `<article class="merch-card panel" data-reveal>
+        <div class="merch-card__media">
+          <img src="${escapeHtml(photo)}" alt="${escapeHtml(name + ' · ' + color)}" loading="lazy" decoding="async" />
+        </div>
+        <div class="merch-card__body">
+          <div class="merch-card__heading">
+            <div><span class="kicker">${escapeHtml(category)}</span><h3>${escapeHtml(name)}</h3></div>
+            <strong class="merch-price">${merchCurrency.format(price)}</strong>
+          </div>
+          ${description ? '<p>' + escapeHtml(description) + '</p>' : ''}
+          <label class="merch-variant">
+            <span>Colore</span>
+            <select class="field-select" data-merch-photo aria-label="${escapeHtml('Colore · ' + name)}">
+              ${variants.map(([label, src]) => '<option value="' + escapeHtml(src) + '">' + escapeHtml(label) + '</option>').join('')}
+            </select>
+          </label>
+          <p>Taglie: ${escapeHtml(MERCH_SIZES.join(' · '))}</p>
+          <a class="btn btn-primary" href="${escapeHtml(url || MERCH_STORE_URL)}" target="_blank" rel="noopener noreferrer"
+            aria-label="${escapeHtml('Scopri ' + name + ' nello store ufficiale')}">Scopri il prodotto <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>`;
+    }).join('');
+    observeReveals(merchGrid);
   }
 
   $('badge-finish-picker')?.addEventListener(
@@ -1462,18 +1383,26 @@ export function initVibeApp() {
     );
   });
 
-  // ==================== SEGNALAZIONI & TICKET BOARD ====================
-  function setSubmissionMode(anon) {
-    isAnonymousMode = anon;
-    $('mode-signed-btn')?.classList.toggle('is-active', !anon);
-    $('mode-anon-btn')?.classList.toggle('is-active', anon);
-    $('signed-identity-row')?.classList.toggle('is-hidden', anon);
-    $('anon-shield-note')?.classList.toggle('is-hidden', !anon);
+  document.querySelectorAll('[data-store-link]').forEach((link) => {
+    link.href = MERCH_STORE_URL;
+  });
+  const merchCurrency = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' });
+  const merchSchool = $('merch-school');
+  if (merchSchool && merchGrid) {
+    Object.keys(MERCH_CATALOG).forEach((school) => merchSchool.add(new Option(school, school)));
+    merchSchool.addEventListener('change', renderMerch, { signal });
+    merchGrid.addEventListener('change', (event) => {
+      const variant = event.target.closest('[data-merch-photo]');
+      if (!variant) return;
+      const card = variant.closest('.merch-card');
+      const photo = card.querySelector('img');
+      photo.src = variant.value;
+      photo.alt = card.querySelector('h3').textContent + ' · ' + variant.selectedOptions[0].textContent;
+    }, { signal });
+    renderMerch();
   }
 
-  $('mode-signed-btn')?.addEventListener('click', () => setSubmissionMode(false), { signal });
-  $('mode-anon-btn')?.addEventListener('click', () => setSubmissionMode(true), { signal });
-
+  // ==================== SEGNALAZIONI & TICKET BOARD ====================
   $('seg-plesso-chips')?.addEventListener(
     'click',
     (e) => {
@@ -1519,11 +1448,11 @@ export function initVibeApp() {
       const words = countWords(segMessage.value);
       if (wordCounter) {
         wordCounter.textContent = `${words} / 500 parole`;
-        wordCounter.style.color = words > 500 ? 'var(--status-err)' : 'var(--text-secondary)';
+        wordCounter.style.color = words > 500 ? 'var(--status-err)' : '';
       }
       if (wordBar) {
         wordBar.style.width = `${Math.min(100, (words / 500) * 100)}%`;
-        wordBar.style.backgroundColor = words > 500 ? 'var(--status-err)' : 'var(--blue-ice)';
+        wordBar.style.backgroundColor = words > 500 ? 'var(--status-err)' : 'var(--accent-line)';
       }
       errorBox?.classList.add('is-hidden');
     },
@@ -1535,38 +1464,28 @@ export function initVibeApp() {
     if ($('tickets-count-pill')) $('tickets-count-pill').textContent = `${ticketsList.length} TICKET`;
     if (!list) return;
 
-    list.innerHTML = ticketsList
+    list.innerHTML = ticketsList.length ? ticketsList
       .slice(0, 8)
       .map((t, index) => {
         const isOk = t.status === 'RISOLTO' || t.status === 'APPROVATA';
-        const pillCls = isOk ? 'pill-tag--ok' : t.status === 'PRESO IN CARICO' ? 'pill-tag--blue' : 'pill-tag--ice';
+        const pillCls = isOk ? 'pill-tag--ok' : t.status === 'PRESO IN CARICO' ? 'pill-tag--solid' : 'pill-tag--outline';
         const canUpdate = isAdmin && t.firebaseBacked;
         return `
         <article class="ticket-card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem">
-            <span style="font-family:var(--font-display);font-size:0.78rem;font-weight:700;color:var(--blue-frost)">
-              #${escapeHtml(t.code)} · ${escapeHtml(t.plesso)}
+            <span style="font-family:var(--font-display);font-size:0.78rem;font-weight:700;color:var(--accent-text)">
+              #${escapeHtml(t.code)}
             </span>
-            <button
-              type="button"
-              class="pill-tag ${pillCls}"
-              data-cycle-ticket="${index}"
-              style="cursor:${canUpdate ? 'pointer' : 'default'}"
-              title="${canUpdate ? 'Clicca per aggiornare lo stato del ticket' : ''}"
-              ${canUpdate ? '' : 'disabled'}
-            >
-              ${escapeHtml(t.status)}
-            </button>
+            ${isAdmin
+              ? `<button type="button" class="pill-tag ${pillCls}" data-cycle-ticket="${index}" style="cursor:${canUpdate ? 'pointer' : 'default'}" title="${canUpdate ? 'Aggiorna lo stato del ticket' : ''}" ${canUpdate ? '' : 'disabled'}>${escapeHtml(t.status)}</button>`
+              : `<span class="pill-tag ${pillCls}">${escapeHtml(t.status)}</span>`
+            }
           </div>
-          <p style="font-size:0.88rem;color:var(--text-primary);line-height:1.48;margin-bottom:0.5rem">${escapeHtml(t.text || 'Dettagli riservati ai rappresentanti.')}</p>
-          <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--text-muted)">
-            <span>${escapeHtml(t.type)}</span>
-            <span>${escapeHtml(t.author)}</span>
-          </div>
+          <div class="ticket-topic">${escapeHtml(t.type)}</div>
         </article>
       `;
       })
-      .join('');
+      .join('') : '<p>Nessuna segnalazione registrata.</p>';
 
     syncDashboardWidgets();
   }
@@ -1642,13 +1561,20 @@ export function initVibeApp() {
       const classVal = normalizePlainText($('seg-class')?.value || '').trim();
       const msgVal = normalizePlainText(segMessage?.value || '').trim();
       const words = countWords(msgVal);
-      const submittedName = isAnonymousMode ? '' : nameVal;
-      const submittedClass = isAnonymousMode ? '' : classVal;
-
-      if (!isAnonymousMode && !submittedName) {
-        if (errorText) errorText.textContent = 'Inserisci nome e cognome oppure passa a "100% Anonimo".';
+      const submittedName = nameVal;
+      const submittedClass = classVal;
+      const fullName = /^\p{L}[\p{L}\p{M}'’-]*(?:\s+\p{L}[\p{L}\p{M}'’-]*)+$/u;
+      if (!fullName.test(submittedName)) {
+        if (errorText) errorText.textContent = 'Inserisci sia il nome sia il cognome.';
         errorBox?.classList.remove('is-hidden');
         $('seg-name')?.focus();
+        return;
+      }
+
+      if (!submittedClass) {
+        if (errorText) errorText.textContent = 'Inserisci la tua classe.';
+        errorBox?.classList.remove('is-hidden');
+        $('seg-class')?.focus();
         return;
       }
 
@@ -1707,7 +1633,7 @@ export function initVibeApp() {
           dataInvio: serverTimestamp(),
           plesso: selectedPlesso,
           categoria: selectedType,
-          anonima: isAnonymousMode,
+          anonima: false,
           codice: code,
         });
         batch.set(ticketRef, {
@@ -1715,7 +1641,7 @@ export function initVibeApp() {
           reportId: reportRef.id,
           plesso: selectedPlesso,
           type: selectedType,
-          author: isAnonymousMode ? 'Segnalazione Anonima' : 'Segnalazione Firmata',
+          author: 'Segnalazione Firmata',
           status: 'IN ANALISI',
           createdAt: serverTimestamp(),
         });
@@ -1723,7 +1649,7 @@ export function initVibeApp() {
 
         if (ticketCodeEl) ticketCodeEl.textContent = `#${code}`;
         successBox?.classList.remove('is-hidden');
-        if (segMessage) segMessage.value = '';
+        e.currentTarget.reset();
         if (wordCounter) wordCounter.textContent = '0 / 500 parole';
         if (wordBar) wordBar.style.width = '0%';
         showToast(`Ticket #${code} registrato`);
@@ -1762,7 +1688,7 @@ export function initVibeApp() {
       const remoteEvents = snapshot.docs
         .map(mapFirebaseEvent)
         .filter((event) => event.title && event.date);
-      eventsList = remoteEvents.length ? remoteEvents : DEFAULT_EVENTS;
+      eventsList = remoteEvents;
       renderEvents();
     },
     (error) => {
@@ -1789,7 +1715,7 @@ export function initVibeApp() {
       remoteTickets.sort(
         (a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)
       );
-      ticketsList = remoteTickets.length ? remoteTickets : DEFAULT_TICKETS;
+      ticketsList = remoteTickets;
       renderTickets();
     },
     (error) => {
@@ -1810,7 +1736,7 @@ export function initVibeApp() {
     if (user.isAnonymous) return;
 
     try {
-      await getDoc(doc(db, 'segnalazioni', '__staff_access_probe__'));
+      await getDoc(doc(db, 'segnalazioni', 'staff-auth-probe-v1'));
       if (disposed || generation !== authGeneration) return;
 
       isAdmin = true;
@@ -1850,7 +1776,7 @@ export function initVibeApp() {
       showToast(
         error.code === 'permission-denied'
           ? 'Firestore nega l’accesso: controlla email verificata, allowlist e regole pubblicate.'
-          : 'Impossibile verificare i permessi Staff'
+          : `Impossibile verificare i permessi Staff (codice Firebase: ${error.code || 'non disponibile'}).`
       );
       try {
         await signOut(auth);
@@ -1865,8 +1791,12 @@ export function initVibeApp() {
   renderRoster();
   renderProposals();
 
+  observeReveals(document);
   const initialHash = window.location.hash.replace('#', '').trim();
-  if (initialHash && ['home', 'proposte', 'eventi', 'badge', 'segnala'].includes(initialHash)) {
+  if (initialHash === 'badgecover' || initialHash === 'merchandising') {
+    navigateTo('badge', false);
+    requestAnimationFrame(() => $(initialHash).scrollIntoView());
+  } else if (initialHash && ['home', 'proposte', 'eventi', 'badge', 'segnala'].includes(initialHash)) {
     navigateTo(initialHash, false);
   }
 
@@ -1879,6 +1809,7 @@ export function initVibeApp() {
     stopAuth();
     stopPrivateReports?.();
     authDialog?.remove();
+    revealObserver?.disconnect?.();
     clearTimeout(footerTapTimer);
     clearTimeout(toastTimer);
   };
