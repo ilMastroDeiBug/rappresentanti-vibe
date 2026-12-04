@@ -383,6 +383,8 @@ function staffLoginErrorMessage(error) {
       return 'Questo account Staff è disabilitato in Firebase Authentication.';
     case 'auth/operation-not-allowed':
       return 'Abilita Email/Password in Firebase Authentication.';
+    case 'auth/app-not-authorized':
+      return 'Firebase rifiuta questo sito: verifica il dominio autorizzato e le restrizioni della Web API key.';
     case 'auth/unauthorized-domain':
       return 'Aggiungi il dominio del sito a Authentication → Settings → Authorized domains.';
     case 'auth/invalid-api-key':
@@ -394,7 +396,7 @@ function staffLoginErrorMessage(error) {
     case 'permission-denied':
       return 'Firebase ha autenticato l’account ma Firestore nega l’accesso. Verifica allowlist e regole pubblicate.';
     default:
-      return 'Accesso non riuscito. Controlla la configurazione Firebase e riprova.';
+      return `Accesso non riuscito (codice Firebase: ${error?.code || 'non disponibile'}).`;
   }
 }
 
