@@ -1,5 +1,42 @@
 // Lista VIBE — Interactive Front-End Engine (Vanilla JS)
 
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+import {
+  getAuth,
+  getIdTokenResult,
+  onAuthStateChanged,
+  signInAnonymously,
+  signInWithEmailAndPassword,
+  signOut,
+} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getFirestore,
+  limit,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  updateDoc,
+  writeBatch,
+} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: 'AIzaSyA9aV_JPsuWVnEjAR3XHHUjR7yFZRAFs-M',
+  authDomain: 'listareset.firebaseapp.com',
+  projectId: 'listareset',
+  storageBucket: 'listareset.firebasestorage.app',
+  messagingSenderId: '1010556812511',
+  appId: '1:1010556812511:web:3a2f1b188b634213be3d6a',
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const db = getFirestore(firebaseApp);
+const auth = getAuth(firebaseApp);
+
 const STORAGE_KEYS = {
   votes: 'lista_vibe_votes_v2',
   events: 'lista_vibe_events_v2',
@@ -313,6 +350,31 @@ const DEFAULT_TICKETS = [
 const OFFENSIVE_REGEX =
   /\b(cazz[oi]|vaffanculo|stronzo|stronza|stronzi|merda|puttana|troia|bastardo|bastarda|coglione|coglioni|fanculo|negro|frocio|handicappato|ritardato|porco\s*dio|dio\s*cane|madonna\s*puttana)\b/i;
 
+function mapFirebaseEvent(snapshot) {
+  const data = snapshot.data();
+  const storedDate = data.data ?? data.date;
+  const date =
+    typeof storedDate === 'string'
+      ? storedDate.slice(0, 10)
+      : storedDate && typeof storedDate.toDate === 'function'
+        ? storedDate.toDate().toISOString().slice(0, 10)
+        : '';
+  const rawCategory = data.categoria ?? data.cat;
+  const categories = ['festa', 'assemblea', 'torneo', 'incontro', 'elezioni'];
+  const rsvpCount = Number(data.rsvpCount);
+
+  return {
+    id: snapshot.id,
+    firebaseBacked: true,
+    title: String(data.titolo ?? data.title ?? '').trim(),
+    cat: categories.includes(rawCategory) ? rawCategory : 'incontro',
+    date,
+    place: String(data.luogo ?? data.place ?? data.orario ?? '').trim(),
+    desc: String(data.descrizione ?? data.desc ?? '').trim(),
+    rsvpCount: Number.isFinite(rsvpCount) && rsvpCount >= 0 ? rsvpCount : 0,
+  };
+}
+
 function escapeHtml(raw) {
   return String(raw || '')
     .replace(/&/g, '&amp;')
@@ -346,6 +408,10 @@ export function initVibeApp() {
   const { signal } = abortController;
 
   let isAdmin = false;
+  let staffConsoleOpen = false;
+  let privateReports = [];
+  let stopPrivateReports = null;
+  let authDialog = null;
   let rosterFilter = 'all';
   let propostaCategory = 'all';
   let propostaQuery = '';
@@ -375,6 +441,25 @@ export function initVibeApp() {
       toast.classList.remove('is-shown');
     }, 2500);
   }
+
+  const anonymousNotice = $('anon-shield-note');
+  if (anonymousNotice) {
+    anonymousNotice.innerHTML =
+      '<strong>Anonimato attivo:</strong> nome e classe non vengono salvati. Il messaggio resta riservato allo Staff; la bacheca pubblica mostra solo codice e stato. Non inserire dati personali nel testo.';
+  }
+  document.querySelectorAll('.faq-row').forEach((row) => {
+    const question = row.querySelector('.faq-btn')?.textContent || '';
+    const answer = row.querySelector('.faq-body');
+    if (!answer) return;
+    if (question.includes('Le segnalazioni anonime sono davvero riservate?')) {
+      answer.textContent =
+        'In modalità anonima nome e classe non vengono salvati. Il messaggio è visibile solo allo Staff; nella bacheca pubblica compaiono solo codice e stato. Evita comunque di inserire dati personali nel testo.';
+    } else if (question.includes('Come posso provare le funzioni dei rappresentanti?')) {
+      answer.textContent =
+        'Accedi dal pulsante Staff con un account autorizzato. Solo gli account Staff abilitati possono pubblicare o rimuovere eventi e aggiornare lo stato dei ticket.';
+    }
+  });
+  $('vibe-footer')?.setAttribute('title', 'Triplo tap per aprire l’accesso Staff');
 
   // ==================== NAVIGATION ====================
   function navigateTo(viewName, updateHash = true) {
@@ -716,22 +801,27 @@ export function initVibeApp() {
     { signal }
   );
 
-  // ==================== STAFF DEMO MODE ====================
+  // ==================== STAFF AUTHENTICATION ====================
   function syncAdminUI() {
     document.querySelectorAll('[data-toggle-admin]').forEach((btn) => {
       btn.classList.toggle('is-admin', isAdmin);
+      btn.title = isAdmin ? 'Esci dalla sessione Staff' : 'Accedi all’area Staff';
     });
     document.querySelectorAll('[data-admin-dot]').forEach((dot) => {
       dot.classList.toggle('dot-live--ok', isAdmin);
     });
     document.querySelectorAll('[data-admin-label]').forEach((lbl) => {
       const isMobile = Boolean(lbl.closest('.mobile-topbar'));
-      lbl.textContent = isAdmin ? (isMobile ? 'Attivo' : 'Staff Attivo') : isMobile ? 'Staff' : 'Demo Staff';
+      lbl.textContent = isAdmin ? (isMobile ? 'Attivo' : 'Staff Attivo') : isMobile ? 'Staff' : 'Accedi Staff';
     });
 
-    $('staff-event-console')?.classList.toggle('is-hidden', !isAdmin);
+    $('staff-event-console')?.classList.toggle('is-hidden', !isAdmin || !staffConsoleOpen);
     if ($('eventi-staff-btn-label')) {
-      $('eventi-staff-btn-label').textContent = isAdmin ? 'Chiudi Console Evento' : '+ Aggiungi Evento (Demo Staff)';
+      $('eventi-staff-btn-label').textContent = isAdmin
+        ? staffConsoleOpen
+          ? 'Chiudi Console Evento'
+          : '+ Aggiungi Evento'
+        : 'Accedi Staff';
     }
     if ($('board-kicker')) {
       $('board-kicker').textContent = isAdmin
@@ -741,24 +831,132 @@ export function initVibeApp() {
 
     renderEvents();
     renderTickets();
+    renderPrivateReports();
   }
 
-  function toggleAdmin() {
-    isAdmin = !isAdmin;
-    syncAdminUI();
-    showToast(isAdmin ? 'Console Demo Staff attivata' : 'Console Demo Staff disattivata');
+  function openStaffLoginDialog() {
+    if (!authDialog) {
+      authDialog = document.createElement('dialog');
+      authDialog.id = 'staff-auth-dialog';
+      authDialog.setAttribute('aria-labelledby', 'staff-auth-title');
+      authDialog.style.cssText =
+        'width:min(92vw, 430px);padding:1.5rem;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:var(--radius-lg);box-shadow:0 24px 70px rgba(0,0,0,.55)';
+      authDialog.innerHTML = `
+        <form novalidate style="display:grid;gap:1rem">
+          <div>
+            <span class="kicker">Area riservata</span>
+            <h2 id="staff-auth-title" style="margin-top:.35rem">Accesso Staff</h2>
+            <p style="color:var(--text-secondary);font-size:.9rem">Accedi con l’account autorizzato dei rappresentanti.</p>
+          </div>
+          <div>
+            <label class="label-cap" for="staff-auth-email">Email</label>
+            <input id="staff-auth-email" class="field-input" type="email" autocomplete="username" required />
+          </div>
+          <div>
+            <label class="label-cap" for="staff-auth-password">Password</label>
+            <input id="staff-auth-password" class="field-input" type="password" autocomplete="current-password" required />
+          </div>
+          <div id="staff-auth-error" class="notice-box notice-box--err is-hidden" role="alert"></div>
+          <div style="display:flex;justify-content:flex-end;gap:.6rem">
+            <button type="button" class="btn btn-outline" data-auth-cancel>Annulla</button>
+            <button type="submit" class="btn btn-cobalt" data-auth-submit>Accedi</button>
+          </div>
+        </form>
+      `;
+      document.body.appendChild(authDialog);
+      const loginForm = authDialog.querySelector('form');
+      const emailInput = authDialog.querySelector('#staff-auth-email');
+      const passwordInput = authDialog.querySelector('#staff-auth-password');
+      const errorBox = authDialog.querySelector('#staff-auth-error');
+      const submitButton = authDialog.querySelector('[data-auth-submit]');
+
+      authDialog.querySelector('[data-auth-cancel]')?.addEventListener(
+        'click',
+        () => authDialog.close(),
+        { signal }
+      );
+      authDialog.addEventListener(
+        'click',
+        (event) => {
+          if (event.target === authDialog) authDialog.close();
+        },
+        { signal }
+      );
+      loginForm?.addEventListener(
+        'submit',
+        async (event) => {
+          event.preventDefault();
+          errorBox?.classList.add('is-hidden');
+          const email = emailInput?.value.trim() || '';
+          const password = passwordInput?.value || '';
+          if (!email || !password) {
+            if (errorBox) {
+              errorBox.textContent = 'Inserisci email e password.';
+              errorBox.classList.remove('is-hidden');
+            }
+            return;
+          }
+
+          if (submitButton) submitButton.disabled = true;
+          try {
+            const credential = await signInWithEmailAndPassword(auth, email, password);
+            const token = await getIdTokenResult(credential.user, true);
+            if (token.claims.admin !== true) {
+              await signOut(auth);
+              if (errorBox) {
+                errorBox.textContent = 'Questo account non è autorizzato per l’area Staff.';
+                errorBox.classList.remove('is-hidden');
+              }
+              return;
+            }
+            authDialog?.close();
+            showToast('Accesso Staff effettuato');
+          } catch (error) {
+            console.error('Firebase Staff sign-in failed:', error);
+            if (errorBox) {
+              errorBox.textContent = 'Accesso non riuscito. Verifica credenziali e connessione.';
+              errorBox.classList.remove('is-hidden');
+            }
+          } finally {
+            if (submitButton) submitButton.disabled = false;
+          }
+        },
+        { signal }
+      );
+    }
+
+    if (!authDialog.open) authDialog.showModal();
+    authDialog.querySelector('#staff-auth-email')?.focus();
+  }
+
+  async function toggleStaffSession() {
+    if (!isAdmin) {
+      openStaffLoginDialog();
+      return;
+    }
+    try {
+      await signOut(auth);
+      showToast('Sessione Staff terminata');
+    } catch (error) {
+      console.error('Firebase Staff sign-out failed:', error);
+      showToast('Impossibile terminare la sessione Staff');
+    }
   }
 
   document.querySelectorAll('[data-toggle-admin]').forEach((btn) => {
-    btn.addEventListener('click', toggleAdmin, { signal });
+    btn.addEventListener('click', toggleStaffSession, { signal });
   });
 
   $('eventi-staff-btn')?.addEventListener(
     'click',
     () => {
-      isAdmin = !isAdmin;
+      if (!isAdmin) {
+        openStaffLoginDialog();
+        return;
+      }
+      staffConsoleOpen = !staffConsoleOpen;
       syncAdminUI();
-      if (isAdmin) $('staff-event-console')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (staffConsoleOpen) $('staff-event-console')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     },
     { signal }
   );
@@ -770,8 +968,13 @@ export function initVibeApp() {
       clearTimeout(footerTapTimer);
       if (footerTapCount >= 3) {
         footerTapCount = 0;
-        if (!isAdmin) toggleAdmin();
         navigateTo('eventi');
+        if (isAdmin) {
+          staffConsoleOpen = true;
+          syncAdminUI();
+        } else {
+          openStaffLoginDialog();
+        }
       } else {
         footerTapTimer = setTimeout(() => {
           footerTapCount = 0;
@@ -905,7 +1108,7 @@ export function initVibeApp() {
             </button>
             <button type="button" class="action-chip" data-ics-id="${escapeHtml(ev.id)}">+ Calendario</button>
             ${
-              isAdmin
+              isAdmin && ev.firebaseBacked
                 ? `<button type="button" class="action-chip action-chip--danger" data-del-ev="${escapeHtml(ev.id)}">Elimina</button>`
                 : ''
             }
@@ -932,7 +1135,7 @@ export function initVibeApp() {
     { signal }
   );
 
-  function handleEventActionClick(e) {
+  async function handleEventActionClick(e) {
     const rsvpBtn = e.target.closest('[data-rsvp-id]');
     if (rsvpBtn) {
       const id = rsvpBtn.getAttribute('data-rsvp-id');
@@ -955,10 +1158,17 @@ export function initVibeApp() {
     const delBtn = e.target.closest('[data-del-ev]');
     if (delBtn && isAdmin) {
       const id = delBtn.getAttribute('data-del-ev');
-      eventsList = eventsList.filter((item) => item.id !== id);
-      saveJson(STORAGE_KEYS.events, eventsList);
-      renderEvents();
-      showToast('Evento rimosso dal calendario');
+      if (!id || !confirm('Vuoi rimuovere questo evento dal calendario?')) return;
+      delBtn.disabled = true;
+      try {
+        await deleteDoc(doc(db, 'eventi', id));
+        showToast('Evento rimosso dal calendario');
+      } catch (error) {
+        console.error('Firebase event deletion failed:', error);
+        showToast('Impossibile rimuovere l’evento. Verifica permessi e connessione.');
+      } finally {
+        delBtn.disabled = false;
+      }
     }
   }
 
@@ -970,8 +1180,12 @@ export function initVibeApp() {
 
   $('create-event-form')?.addEventListener(
     'submit',
-    (e) => {
+    async (e) => {
       e.preventDefault();
+      if (!isAdmin) {
+        showToast('Accedi con un account Staff autorizzato per pubblicare eventi');
+        return;
+      }
       const titleEl = $('ev-title');
       const catEl = $('ev-cat');
       const dateEl = $('ev-date');
@@ -990,24 +1204,32 @@ export function initVibeApp() {
         return;
       }
 
-      eventsList = [
-        {
-          id: `ev-${Date.now()}`,
-          title,
-          cat,
-          date,
-          place: place || 'Istituto Pascal–Comandini',
-          desc,
-          rsvpCount: 1,
-        },
-        ...eventsList,
-      ];
-      saveJson(STORAGE_KEYS.events, eventsList);
-      if (titleEl) titleEl.value = '';
-      if (placeEl) placeEl.value = '';
-      if (descEl) descEl.value = '';
-      renderEvents();
-      showToast('Evento pubblicato in agenda');
+      if (title.length > 120 || place.length > 160 || desc.length > 1500) {
+        showToast('Controlla la lunghezza di titolo, luogo e descrizione');
+        return;
+      }
+
+      const submitButton = e.currentTarget.querySelector('[type="submit"]');
+      if (submitButton) submitButton.disabled = true;
+      try {
+        await addDoc(collection(db, 'eventi'), {
+          titolo: title,
+          data: date,
+          categoria: cat,
+          orario: place || 'Istituto Pascal–Comandini',
+          descrizione: desc,
+          creatoIl: serverTimestamp(),
+        });
+        if (titleEl) titleEl.value = '';
+        if (placeEl) placeEl.value = '';
+        if (descEl) descEl.value = '';
+        showToast('Evento pubblicato in agenda');
+      } catch (error) {
+        console.error('Firebase event creation failed:', error);
+        showToast('Impossibile pubblicare l’evento. Verifica permessi e connessione.');
+      } finally {
+        if (submitButton) submitButton.disabled = false;
+      }
     },
     { signal }
   );
@@ -1206,6 +1428,7 @@ export function initVibeApp() {
       .map((t, index) => {
         const isOk = t.status === 'RISOLTO' || t.status === 'APPROVATA';
         const pillCls = isOk ? 'pill-tag--ok' : t.status === 'PRESO IN CARICO' ? 'pill-tag--blue' : 'pill-tag--ice';
+        const canUpdate = isAdmin && t.firebaseBacked;
         return `
         <article class="ticket-card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem">
@@ -1216,13 +1439,14 @@ export function initVibeApp() {
               type="button"
               class="pill-tag ${pillCls}"
               data-cycle-ticket="${index}"
-              style="cursor:${isAdmin ? 'pointer' : 'default'}"
-              title="${isAdmin ? 'Clicca per aggiornare lo stato del ticket' : ''}"
+              style="cursor:${canUpdate ? 'pointer' : 'default'}"
+              title="${canUpdate ? 'Clicca per aggiornare lo stato del ticket' : ''}"
+              ${canUpdate ? '' : 'disabled'}
             >
               ${escapeHtml(t.status)}
             </button>
           </div>
-          <p style="font-size:0.88rem;color:var(--text-primary);line-height:1.48;margin-bottom:0.5rem">${escapeHtml(t.text)}</p>
+          <p style="font-size:0.88rem;color:var(--text-primary);line-height:1.48;margin-bottom:0.5rem">${escapeHtml(t.text || 'Dettagli riservati ai rappresentanti.')}</p>
           <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--text-muted)">
             <span>${escapeHtml(t.type)}</span>
             <span>${escapeHtml(t.author)}</span>
@@ -1235,27 +1459,70 @@ export function initVibeApp() {
     syncDashboardWidgets();
   }
 
+  function renderPrivateReports() {
+    let panel = $('staff-private-reports');
+    if (!isAdmin || !privateReports.length) {
+      panel?.remove();
+      return;
+    }
+
+    if (!panel) {
+      panel = document.createElement('section');
+      panel.id = 'staff-private-reports';
+      panel.className = 'ticket-list';
+      panel.setAttribute('aria-label', 'Segnalazioni riservate allo Staff');
+      $('tickets-list')?.after(panel);
+    }
+    panel.innerHTML = `
+      <h4 style="color:var(--text-primary);margin:1rem 0 .6rem">Segnalazioni riservate · Area Staff</h4>
+      ${privateReports
+        .map(
+          (report) => `
+            <article class="ticket-card">
+              <p style="font-size:.78rem;color:var(--blue-frost);font-weight:700">
+                ${escapeHtml(report.code ? `#${report.code} · ` : '')}${escapeHtml(report.anonymous ? 'Segnalazione Anonima' : report.name || 'Segnalazione Firmata')}${report.className ? ` · ${escapeHtml(report.className)}` : ''}
+              </p>
+              <p style="font-size:.88rem;color:var(--text-primary);line-height:1.48;margin:.45rem 0">
+                ${escapeHtml(report.message)}
+              </p>
+              <div style="font-size:.74rem;color:var(--text-muted)">
+                ${escapeHtml(report.place)} · ${escapeHtml(report.type)}
+              </div>
+            </article>
+          `
+        )
+        .join('')}
+    `;
+  }
+
   $('tickets-list')?.addEventListener(
     'click',
-    (e) => {
+    async (e) => {
       if (!isAdmin) return;
       const btn = e.target.closest('[data-cycle-ticket]');
       if (!btn) return;
       const idx = Number(btn.getAttribute('data-cycle-ticket'));
       const item = ticketsList[idx];
-      if (!item) return;
+      if (!item || !item.firebaseBacked) return;
       const states = ['IN ANALISI', 'PRESO IN CARICO', 'RISOLTO'];
-      item.status = states[(states.indexOf(item.status) + 1) % states.length];
-      saveJson(STORAGE_KEYS.tickets, ticketsList);
-      renderTickets();
-      showToast(`Ticket #${item.code}: ${item.status}`);
+      const nextStatus = states[(states.indexOf(item.status) + 1) % states.length];
+      btn.disabled = true;
+      try {
+        await updateDoc(doc(db, 'tickets', item.code), { status: nextStatus });
+        showToast(`Ticket #${item.code}: ${nextStatus}`);
+      } catch (error) {
+        console.error('Firebase ticket update failed:', error);
+        showToast('Impossibile aggiornare il ticket. Verifica permessi e connessione.');
+      } finally {
+        btn.disabled = false;
+      }
     },
     { signal }
   );
 
   $('segnalazione-form')?.addEventListener(
     'submit',
-    (e) => {
+    async (e) => {
       e.preventDefault();
       successBox?.classList.add('is-hidden');
 
@@ -1291,31 +1558,72 @@ export function initVibeApp() {
       }
 
       errorBox?.classList.add('is-hidden');
-      const code = `VIBE-${Math.floor(1000 + Math.random() * 9000)}`;
-      const authorLabel = isAnonymousMode
-        ? 'Segnalazione Anonima'
-        : `${nameVal}${classVal ? ` · ${classVal.toUpperCase()}` : ''}`;
+      const submitButton = e.currentTarget.querySelector('[type="submit"]');
+      if (submitButton) submitButton.disabled = true;
+      if (!auth.currentUser) {
+        try {
+          await signInAnonymously(auth);
+        } catch (error) {
+          console.error('Firebase anonymous sign-in failed:', error);
+          if (errorText) {
+            errorText.textContent =
+              error.code === 'auth/operation-not-allowed'
+                ? 'Invio segnalazioni non disponibile: abilita Anonymous in Firebase.'
+                : 'Connessione Firebase non disponibile. Riprova tra poco.';
+            errorBox?.classList.remove('is-hidden');
+          }
+          if (submitButton) submitButton.disabled = false;
+          return;
+        }
+      }
+      try {
+        const codeBytes = crypto.getRandomValues(new Uint8Array(8));
+        const codeSuffix = Array.from(codeBytes, (byte) => byte.toString(16).padStart(2, '0'))
+          .join('')
+          .toUpperCase();
+        const code = `VIBE-${codeSuffix}`;
+        const reportRef = doc(collection(db, 'segnalazioni'));
+        const ticketRef = doc(db, 'tickets', code);
+        const batch = writeBatch(db);
+        const reportName = isAnonymousMode ? '' : nameVal;
+        const reportClass = isAnonymousMode ? '' : classVal.toUpperCase();
 
-      ticketsList = [
-        {
+        batch.set(reportRef, {
+          nome: reportName,
+          classe: reportClass,
+          problema: msgVal,
+          dataInvio: serverTimestamp(),
+          plesso: selectedPlesso,
+          categoria: selectedType,
+          anonima: isAnonymousMode,
+          codice: code,
+        });
+        batch.set(ticketRef, {
           code,
+          reportId: reportRef.id,
           plesso: selectedPlesso,
           type: selectedType,
-          author: authorLabel,
-          text: msgVal,
+          author: isAnonymousMode ? 'Segnalazione Anonima' : 'Segnalazione Firmata',
           status: 'IN ANALISI',
-        },
-        ...ticketsList,
-      ];
-      saveJson(STORAGE_KEYS.tickets, ticketsList);
-      renderTickets();
+          createdAt: serverTimestamp(),
+        });
+        await batch.commit();
 
-      if (ticketCodeEl) ticketCodeEl.textContent = `#${code}`;
-      successBox?.classList.remove('is-hidden');
-      if (segMessage) segMessage.value = '';
-      if (wordCounter) wordCounter.textContent = '0 / 500 parole';
-      if (wordBar) wordBar.style.width = '0%';
-      showToast(`Ticket #${code} registrato`);
+        if (ticketCodeEl) ticketCodeEl.textContent = `#${code}`;
+        successBox?.classList.remove('is-hidden');
+        if (segMessage) segMessage.value = '';
+        if (wordCounter) wordCounter.textContent = '0 / 500 parole';
+        if (wordBar) wordBar.style.width = '0%';
+        showToast(`Ticket #${code} registrato`);
+      } catch (error) {
+        console.error('Firebase report submission failed:', error);
+        if (errorText) {
+          errorText.textContent = 'Invio non riuscito. Riprova tra poco.';
+          errorBox?.classList.remove('is-hidden');
+        }
+      } finally {
+        if (submitButton) submitButton.disabled = false;
+      }
     },
     { signal }
   );
@@ -1334,11 +1642,117 @@ export function initVibeApp() {
     { signal }
   );
 
+  let disposed = false;
+  let authGeneration = 0;
+  const stopEvents = onSnapshot(
+    collection(db, 'eventi'),
+    (snapshot) => {
+      const remoteEvents = snapshot.docs
+        .map(mapFirebaseEvent)
+        .filter((event) => event.title && event.date);
+      eventsList = remoteEvents.length ? remoteEvents : DEFAULT_EVENTS;
+      renderEvents();
+    },
+    (error) => {
+      console.error('Firebase event subscription failed:', error);
+      showToast('Agenda non aggiornata da Firebase. Controlla connessione e regole.');
+    }
+  );
+  const stopTickets = onSnapshot(
+    query(collection(db, 'tickets'), orderBy('createdAt', 'desc'), limit(8)),
+    (snapshot) => {
+      const remoteTickets = snapshot.docs.map((ticketDoc) => {
+        const data = ticketDoc.data();
+        return {
+          code: String(data.code || ticketDoc.id),
+          plesso: String(data.plesso || 'Entrambi i plessi'),
+          type: String(data.type || 'Segnalazione'),
+          author: String(data.author || 'Segnalazione Anonima'),
+          status: String(data.status || 'IN ANALISI'),
+          text: 'Dettagli riservati ai rappresentanti.',
+          createdAt: data.createdAt,
+          firebaseBacked: true,
+        };
+      });
+      remoteTickets.sort(
+        (a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)
+      );
+      ticketsList = remoteTickets.length ? remoteTickets : DEFAULT_TICKETS;
+      renderTickets();
+    },
+    (error) => {
+      console.error('Firebase ticket subscription failed:', error);
+      showToast('Bacheca ticket non aggiornata. Controlla connessione e regole.');
+    }
+  );
+  const stopAuth = onAuthStateChanged(auth, async (user) => {
+    const generation = ++authGeneration;
+    stopPrivateReports?.();
+    stopPrivateReports = null;
+    privateReports = [];
+    isAdmin = false;
+    staffConsoleOpen = false;
+    syncAdminUI();
+    if (disposed) return;
+    if (!user) return;
+    if (user.isAnonymous) return;
+
+    try {
+      const token = await getIdTokenResult(user, true);
+      if (disposed || generation !== authGeneration) return;
+      if (token.claims.admin !== true) {
+        await signOut(auth);
+        showToast('Account non autorizzato per l’area Staff');
+        return;
+      }
+
+      isAdmin = true;
+      syncAdminUI();
+      stopPrivateReports = onSnapshot(
+        collection(db, 'segnalazioni'),
+        (snapshot) => {
+          privateReports = snapshot.docs
+            .map((reportDoc) => {
+              const data = reportDoc.data();
+              return {
+                code: String(data.codice || data.ticketCode || ''),
+                name: String(data.nome || ''),
+                className: String(data.classe || ''),
+                message: String(data.problema || data.messaggio || ''),
+                place: String(data.plesso || ''),
+                type: String(data.categoria || 'Segnalazione'),
+                anonymous: data.anonima === true || (!data.nome && !data.classe),
+                createdAt: data.dataInvio,
+              };
+            })
+            .sort(
+              (a, b) =>
+                (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)
+            );
+          renderTickets();
+          renderPrivateReports();
+        },
+        (error) => {
+          console.error('Firebase private report subscription failed:', error);
+          showToast('Dettagli segnalazioni non disponibili: verifica le regole Staff.');
+        }
+      );
+    } catch (error) {
+      if (disposed || generation !== authGeneration) return;
+      console.error('Firebase Staff authorization check failed:', error);
+      showToast('Impossibile verificare i permessi Staff');
+      try {
+        await signOut(auth);
+      } catch (signOutError) {
+        console.error('Firebase sign-out after authorization failure failed:', signOutError);
+      }
+    }
+  });
+
   // Initial Render
+  syncAdminUI();
   renderRoster();
   renderProposals();
-  renderEvents();
-  renderTickets();
 
   const initialHash = window.location.hash.replace('#', '').trim();
   if (initialHash && ['home', 'proposte', 'eventi', 'badge', 'segnala'].includes(initialHash)) {
@@ -1346,7 +1760,14 @@ export function initVibeApp() {
   }
 
   return () => {
+    disposed = true;
+    authGeneration += 1;
     abortController.abort();
+    stopEvents();
+    stopTickets();
+    stopAuth();
+    stopPrivateReports?.();
+    authDialog?.remove();
     clearTimeout(footerTapTimer);
     clearTimeout(toastTimer);
   };
