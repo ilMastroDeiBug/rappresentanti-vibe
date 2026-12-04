@@ -2,9 +2,11 @@
 <html lang="it">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#070b14" />
-    <title>Lista VIBE · Rappresentanti d'Istituto Pascal–Comandini</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="./favicon.png" />
+    <title>Rappresentanti VIBE · Pascal–Comandini</title>
+    <meta name="description" content="Portale dei rappresentanti d’istituto del Pascal e del Comandini. Programma, calendario, vetrine e sportello studenti." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -17,10 +19,10 @@
 <div class="app-shell">
   <!-- ==================== DESKTOP LEFT SIDEBAR RAIL ==================== -->
   <aside class="side-rail" aria-label="Menu laterale">
-    <button type="button" class="rail-brand" data-nav="home" aria-label="Torna alla panoramica Lista VIBE">
-      <img src="/logo-vibe-round.png" alt="Logo Lista VIBE" class="rail-brand__crest" />
+    <button type="button" class="rail-brand" data-nav="home" aria-label="Torna alla panoramica Rappresentanti VIBE">
+      <img src="./logo-vibe-round.png" alt="Logo Rappresentanti VIBE" class="rail-brand__crest" />
       <div>
-        <div class="rail-brand__title">Lista VIBE</div>
+        <div class="rail-brand__title">Rappresentanti VIBE</div>
         <div class="rail-brand__sub">Pascal · Comandini</div>
       </div>
     </button>
@@ -56,7 +58,7 @@
           <line x1="3" y1="10" x2="21" y2="10"></line>
         </svg>
         <span>Calendario</span>
-        <span class="rail-badge" id="rail-events-count">6</span>
+        <span class="rail-badge" id="rail-events-count">1</span>
       </button>
 
       <button type="button" class="rail-nav__btn" data-nav="badge">
@@ -65,7 +67,7 @@
           <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
           <line x1="12" y1="22.08" x2="12" y2="12"></line>
         </svg>
-        <span>Badge 3D &amp; Merch</span>
+        <span>BadgeCover e Merch</span>
       </button>
 
       <button type="button" class="rail-nav__btn" data-nav="segnala">
@@ -80,10 +82,10 @@
     <div class="rail-next-card" data-nav="eventi" role="button" tabindex="0" style="cursor: pointer">
       <div class="rail-next-card__eyebrow">
         <span class="dot-live"></span>
-        <span>Prossimo evento</span>
+        <span>In calendario</span>
       </div>
-      <div class="rail-next-card__title" id="rail-next-title">Presentazione Lista VIBE</div>
-      <div class="rail-next-card__date" id="rail-next-date">Domani · Aula Magna</div>
+      <div class="rail-next-card__title" id="rail-next-title">Presentazione dei Rappresentanti VIBE</div>
+      <div class="rail-next-card__date" id="rail-next-date">11:00 · Aula Magna</div>
     </div>
 
     <div class="rail-footer-actions">
@@ -96,7 +98,7 @@
         target="_blank"
         rel="noopener noreferrer"
         class="sq-icon-btn"
-        aria-label="Instagram Lista VIBE"
+        aria-label="Instagram Rappresentanti VIBE"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <rect x="2" y="2" width="20" height="20" rx="5"></rect>
@@ -109,10 +111,10 @@
 
   <!-- ==================== MOBILE TOP APP BAR ==================== -->
   <header class="mobile-topbar">
-    <button type="button" class="mobile-brand" data-nav="home" aria-label="Home Lista VIBE">
-      <img src="/logo-vibe-round.png" alt="Logo Lista VIBE" class="mobile-brand__crest" />
+    <button type="button" class="mobile-brand" data-nav="home" aria-label="Home Rappresentanti VIBE">
+      <img src="./logo-vibe-round.png" alt="Logo Rappresentanti VIBE" class="mobile-brand__crest" />
       <span>
-        <span class="mobile-brand__name">LISTA VIBE</span>
+        <span class="mobile-brand__name">RAPPRESENTANTI VIBE</span>
         <span class="mobile-brand__sub">PASCAL · COMANDINI</span>
       </span>
     </button>
@@ -120,14 +122,14 @@
     <div class="topbar-actions">
       <button type="button" class="staff-chip-btn" data-toggle-admin="true">
         <span class="dot-live" data-admin-dot="true"></span>
-        <span data-admin-label="true">Staff</span>
+        <span data-admin-label="true">Demo Staff</span>
       </button>
       <a
         href="https://www.instagram.com/"
         target="_blank"
         rel="noopener noreferrer"
         class="sq-icon-btn"
-        aria-label="Instagram Lista VIBE"
+        aria-label="Instagram Rappresentanti VIBE"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <rect x="2" y="2" width="20" height="20" rx="5"></rect>
@@ -148,24 +150,24 @@
           <div class="hero-copy-card">
             <div>
               <div class="hero-badge-row">
-                <span class="pill-tag pill-tag--blue">
+                <span class="pill-tag pill-tag--solid">
                   <span class="dot-live"></span>
-                  Elezioni 2026/27
+                  Rappresentanti d’Istituto
                 </span>
                 <span class="pill-tag pill-tag--slate">ITT Pascal + Liceo Comandini</span>
               </div>
 
               <h1 id="home-title" class="hero-headline">
-                Cambiamo ritmo,<br />
+                Cambiamo <span class="text-neon">ritmo,</span><br />
                 <span class="serif-accent">insieme.</span>
               </h1>
 
               <p class="hero-sub">
-                <strong>Lista VIBE</strong> è il portale studentesco del Pascal–Comandini: calendario aggiornato, dodici progetti reali votabili dagli studenti e uno sportello diretto per risolvere i problemi della scuola.
+                Il portale dei <strong>Rappresentanti VIBE</strong> raccoglie il programma, il calendario e lo sportello studenti del Pascal e del Comandini.
               </p>
 
               <div class="hero-actions">
-                <button type="button" class="btn btn-cobalt" data-nav="proposte">
+                <button type="button" class="btn btn-primary btn-neon" data-nav="proposte">
                   <span>Esplora il Programma</span>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
                     <path d="M5 12h14"></path>
@@ -173,7 +175,7 @@
                   </svg>
                 </button>
                 <button type="button" class="btn btn-outline" data-nav="segnala">
-                  <span>Invia Segnalazione</span>
+                  <span>Apri lo sportello</span>
                 </button>
               </div>
             </div>
@@ -184,38 +186,38 @@
                 <div class="hero-metric__lbl">Proposte concrete</div>
               </div>
               <div>
-                <div class="hero-metric__val" id="home-metric-votes">518</div>
+                <div class="hero-metric__val text-neon" id="home-metric-votes">795</div>
                 <div class="hero-metric__lbl">Voti studenti</div>
               </div>
               <div>
                 <div class="hero-metric__val">24/7</div>
-                <div class="hero-metric__lbl">Canale anonimo</div>
+                <div class="hero-metric__lbl">Sportello studenti</div>
               </div>
             </div>
           </div>
 
-          <!-- Interactive Cobalt Blueprint Poster featuring the VIBE Crest -->
+          <!-- Poster interattivo con il logo Rappresentanti VIBE -->
           <div
             class="hero-poster"
             id="hero-poster"
             role="button"
             tabindex="0"
-            aria-label="Poster interattivo Lista VIBE: clicca per cambiare motto"
+            aria-label="Poster interattivo Rappresentanti VIBE: clicca per cambiare motto"
           >
             <div class="hero-poster__top">
-              <span>LISTA VIBE · CESENA</span>
+              <span>RAPPRESENTANTI VIBE · CESENA</span>
               <span>ED. 26/27</span>
             </div>
 
             <div class="poster-crest-stage">
               <div class="poster-wave" aria-hidden="true"></div>
               <div class="poster-crest-frame" id="poster-crest-frame">
-                <img src="/logo-vibe-round.png" alt="Sigillo ufficiale Lista VIBE - Rappresentanti d'Istituto Pascal Comandini" />
+                <img src="./logo-vibe-round.png" alt="Sigillo ufficiale Rappresentanti VIBE - Rappresentanti d'Istituto Pascal Comandini" />
               </div>
             </div>
 
             <div class="hero-poster__foot">
-              <div class="poster-mantra" id="poster-mantra">Prendiamo in mano la nostra scuola.</div>
+              <div class="poster-mantra" id="poster-mantra">Pascal e Comandini, un’unica voce.</div>
               <div class="poster-tap-hint">Tocca sigillo ↻</div>
             </div>
           </div>
@@ -223,56 +225,56 @@
 
         <!-- Dynamic Dashboard Bento Grid -->
         <div class="home-bento">
-          <!-- Live Next Event (Cobalt Accent Block) -->
-          <article class="panel-cobalt bento-tile bento-tile--click bento-span-7" data-nav="eventi" role="button" tabindex="0">
+          <!-- Live Next Event (Featured Panel) -->
+          <article class="panel-featured bento-tile bento-tile--click bento-span-7" data-reveal data-nav="eventi" role="button" tabindex="0">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem">
-              <span class="kicker" style="color: #bfdbfe">
+              <span class="kicker" style="color: #FFFFFF">
                 <span class="dot-live"></span>
-                In agenda prossimamente
+                In agenda
               </span>
-              <span class="pill-tag" id="home-next-countdown" style="background: rgba(255,255,255,0.16); color: #fff">DOMANI</span>
+              <span class="pill-tag pill-tag--event" id="home-next-countdown">DOMANI</span>
             </div>
             <div>
-              <h2 id="home-next-title" style="font-size: clamp(1.35rem, 3vw, 1.85rem); color: #fff; margin-bottom: 0.35rem">
-                Presentazione Ufficiale Lista VIBE &amp; Q&amp;A
+              <h2 id="home-next-title" style="font-size: clamp(1.35rem, 3vw, 1.85rem); color: #FFFFFF; margin-bottom: 0.35rem">
+                Presentazione ufficiale dei Rappresentanti VIBE &amp; Q&amp;A
               </h2>
-              <p id="home-next-meta" style="font-size: 0.9rem; color: #dbeafe">
-                10:15 · Aula Magna Pascal &amp; Comandini
+              <p id="home-next-meta" style="font-size: 0.9rem; color: #FFFFFF">
+                11:00 · Aula Magna Pascal &amp; Comandini
               </p>
             </div>
-            <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.84rem; font-weight: 700; color: #ffffff">
-              <span id="home-next-rsvp">86 studenti confermati</span>
+            <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.84rem; font-weight: 700; color: #FFFFFF">
+              <span id="home-next-rsvp"></span>
               <span>Apri calendario →</span>
             </div>
           </article>
 
-          <!-- High-Contrast Paper White Card: Sportello Segnalazioni -->
-          <article class="panel-paper bento-tile bento-tile--click bento-span-5" data-nav="segnala" role="button" tabindex="0">
+          <!-- High-Contrast Bianco Card: Sportello Segnalazioni -->
+          <article class="panel-paper bento-tile bento-tile--click bento-span-5" data-reveal data-nav="segnala" role="button" tabindex="0">
             <div style="display: flex; align-items: center; justify-content: space-between">
               <span class="kicker kicker--dark">Sportello Diretto</span>
-              <span class="pill-tag" id="home-ticket-pill" style="background: #dbeafe; color: #1d4ed8">3 TICKET</span>
+              <span class="pill-tag" id="home-ticket-pill" style="background: #FFFFFF; color: #000000">0 TICKET</span>
             </div>
             <div>
               <h3 style="font-size: 1.45rem; color: var(--ink-dark); margin-bottom: 0.35rem">
                 Hai un problema o un'idea?
               </h3>
               <p style="font-size: 0.9rem; color: var(--ink-dark-muted)">
-                Aule fredde, guasti o nuove proposte: scrivi anche in forma 100% anonima e ricevi il codice ricevuta.
+                Segnala un guasto o proponi un’idea. Compila la segnalazione con nome, cognome e classe e conserva il codice ricevuta.
               </p>
             </div>
             <div>
-              <span class="btn btn-dark-solid btn-sm">Apri segnalazioni →</span>
+              <span class="btn btn-primary btn-sm">Apri segnalazioni →</span>
             </div>
           </article>
 
           <!-- Top Voted Proposal Live Widget -->
-          <article class="panel bento-tile bento-tile--click bento-span-6" data-nav="proposte" role="button" tabindex="0">
+          <article class="panel bento-tile bento-tile--click bento-span-6" data-reveal data-nav="proposte" role="button" tabindex="0">
             <div style="display: flex; align-items: center; justify-content: space-between">
               <span class="kicker">Proposta più votata</span>
-              <span class="pill-tag pill-tag--ice" id="home-top-votes">62 VOTI</span>
+              <span class="pill-tag pill-tag--outline" id="home-top-votes">62 VOTI</span>
             </div>
             <div>
-              <h3 id="home-top-title" style="font-size: 1.28rem; color: #fff; margin-bottom: 0.3rem">
+              <h3 id="home-top-title" style="font-size: 1.28rem; color: #FFFFFF; margin-bottom: 0.3rem">
                 Convenzioni Club &amp; Discoteche
               </h3>
               <p id="home-top-desc" style="font-size: 0.88rem; color: var(--text-secondary)">
@@ -285,43 +287,36 @@
           </article>
 
           <!-- BadgeCover 3D & Capsule Merch Teaser -->
-          <article class="panel bento-tile bento-tile--click bento-span-6" data-nav="badge" role="button" tabindex="0">
+          <article class="panel bento-tile bento-tile--click bento-span-6" data-reveal data-nav="badge" role="button" tabindex="0">
             <div style="display: flex; align-items: center; justify-content: space-between">
-              <span class="kicker">Design Lab 3D</span>
-              <span class="pill-tag pill-tag--blue">DA 3€ · ZERO SPEDIZIONE</span>
+              <span class="kicker">Vetrine</span>
+              <span class="pill-tag pill-tag--solid">DUE STORE</span>
             </div>
             <div>
-              <h3 style="font-size: 1.28rem; color: #fff; margin-bottom: 0.3rem">
-                BadgeCover 3D &amp; Merch Ufficiale
+              <h3 style="font-size: 1.28rem; color: #FFFFFF; margin-bottom: 0.3rem">
+                BadgeCover e merchandising
               </h3>
               <p style="font-size: 0.88rem; color: var(--text-secondary)">
-                Personalizza la scocca 3D in Blu Cobalto, Obsidian o Glacier e scopri in anteprima Hoodie e Tee Lista VIBE.
+                Scopri le cover per badge scolastici e la collezione di abbigliamento dei Rappresentanti VIBE.
               </p>
             </div>
-            <div style="font-size: 0.84rem; font-weight: 700; color: var(--blue-ice)">
-              Apri configuratore 3D →
+            <div style="font-size: 0.84rem; font-weight: 700; color: var(--accent-line)">
+              Apri le vetrine →
             </div>
           </article>
         </div>
 
         <!-- Roster Section -->
-        <div class="page-header page-header--row" id="roster-section">
-          <div>
-            <span class="kicker">Il Team</span>
-            <h2>I cinque candidati</h2>
-            <p>Un gruppo unito tra ITT Pascal e Liceo Comandini con deleghe chiare fin dal primo giorno.</p>
-          </div>
-          <div class="tabs-row" id="roster-filter-bar" role="tablist" aria-label="Filtra candidati per plesso">
-            <button type="button" class="tab-pill is-active" data-plesso="all">Tutti (5)</button>
-            <button type="button" class="tab-pill" data-plesso="ITT Pascal">ITT Pascal</button>
-            <button type="button" class="tab-pill" data-plesso="Liceo Comandini">Liceo Comandini</button>
-          </div>
+        <div class="page-header" id="roster-section">
+          <span class="kicker">Il Team</span>
+          <h2>I rappresentanti d'Istituto</h2>
+          <p>Quattro rappresentanti per la comunità scolastica del Pascal e del Comandini.</p>
         </div>
 
         <div class="roster-grid" id="roster-grid"></div>
 
         <!-- Ruled Editorial FAQ -->
-        <div class="page-header" style="margin-top: 1rem">
+        <div class="page-header faq-header" style="margin-top: 1rem">
           <span class="kicker">Domande frequenti</span>
           <h2>Come usare il portale</h2>
         </div>
@@ -329,20 +324,11 @@
         <div class="faq-stack" id="faq-stack">
           <div class="faq-row is-open">
             <button type="button" class="faq-btn">
-              <span>Le segnalazioni anonime sono davvero riservate?</span>
-              <span class="faq-plus" aria-hidden="true">+</span>
-            </button>
-            <div class="faq-body">
-              Sì. Selezionando la modalità "Anonimo" nella sezione Segnalazioni non viene richiesto né salvato alcun nome: viene generato solo un codice ricevuta (#VIBE-XXXX) per seguire lo stato dell'intervento nella bacheca pubblica.
-            </div>
-          </div>
-          <div class="faq-row">
-            <button type="button" class="faq-btn">
               <span>Come posso provare le funzioni dei rappresentanti?</span>
               <span class="faq-plus" aria-hidden="true">+</span>
             </button>
             <div class="faq-body">
-              Attiva il pulsante "Demo Staff" nella barra laterale (o in alto su mobile, oppure con triplo tap sul footer): potrai creare nuovi eventi live nel calendario, eliminarli e cambiare stato ai ticket nella bacheca.
+              Attiva il pulsante "Demo Staff" nella barra laterale (o in alto su mobile, oppure con triplo tap sul footer): potrai creare o eliminare eventi e cambiare lo stato dei ticket in questo browser. La demo non richiede autenticazione.
             </div>
           </div>
           <div class="faq-row">
@@ -366,7 +352,7 @@
             <p>Filtra per area, apri il piano operativo di ogni iniziativa e sostieni le priorità che vuoi attivare per prime.</p>
           </div>
           <div class="panel" style="padding: 0.85rem 1.15rem; min-width: 175px">
-            <div style="font-family: var(--font-display); font-size: 1.55rem; font-weight: 700; color: var(--blue-ice)" id="total-votes-badge">518</div>
+            <div style="font-family: var(--font-display); font-size: 1.55rem; font-weight: 700; color: var(--accent-line)" id="total-votes-badge">518</div>
             <div style="font-size: 0.75rem; color: var(--text-secondary)">Supporti raccolti</div>
           </div>
         </div>
@@ -391,7 +377,7 @@
 
         <div class="proposals-grid" id="proposals-grid"></div>
 
-        <!-- Paper White High-Contrast Idea CTA -->
+        <!-- Bianco High-Contrast Idea CTA -->
         <div class="panel-paper" style="padding: 1.75rem 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem">
           <div>
             <span class="kicker kicker--dark">VIBE Lab · Programma Aperto</span>
@@ -399,10 +385,10 @@
               Manca un'iniziativa che vorresti nella tua scuola?
             </h3>
             <p style="font-size: 0.92rem; color: var(--ink-dark-muted); max-width: 56ch; margin-top: 0.25rem">
-              Ogni proposta inviata dagli studenti viene discussa nella riunione settimanale della lista.
+              I rappresentanti discutono le proposte degli studenti nella riunione settimanale.
             </p>
           </div>
-          <button type="button" class="btn btn-dark-solid" data-suggest-idea="true">
+          <button type="button" class="btn btn-primary" data-suggest-idea="true">
             <span>Proponi un'idea →</span>
           </button>
         </div>
@@ -413,8 +399,8 @@
         <div class="page-header page-header--row">
           <div>
             <span class="kicker">Agenda Ufficiale</span>
-            <h1 id="eventi-title">Calendario <span class="serif-accent">&amp; Serate.</span></h1>
-            <p>Assemblee, tornei d'istituto, feste in club e giornate elettorali sempre aggiornate.</p>
+            <h1 id="eventi-title">Calendario <span class="serif-accent">d’Istituto.</span></h1>
+            <p>Incontri, assemblee e attività scolastiche dei Rappresentanti VIBE.</p>
           </div>
           <button type="button" class="btn btn-outline btn-sm" id="eventi-staff-btn">
             <span id="eventi-staff-btn-label">+ Aggiungi Evento (Demo Staff)</span>
@@ -424,9 +410,9 @@
         <!-- Staff Event Creation Console -->
         <div id="staff-event-console" class="staff-console-box is-hidden">
           <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem">
-            <span class="kicker" style="color: #6ee7b7">
+            <span class="kicker" style="color: #FFFFFF">
               <span class="dot-live dot-live--ok"></span>
-              Console Rappresentanti · Crea Nuovo Evento
+              Console Demo Staff · Crea nuovo evento
             </span>
             <span style="font-size: 0.78rem; color: var(--text-secondary)">Demo grafica front-end</span>
           </div>
@@ -435,7 +421,11 @@
             <div class="form-2col">
               <div>
                 <label class="label-cap" for="ev-title">Titolo evento</label>
+<<<<<<< Updated upstream
                 <input type="text" id="ev-title" class="field-input" maxlength="120" placeholder="Es. Blue Night Party o Assemblea" required />
+=======
+                <input type="text" id="ev-title" class="field-input" placeholder="Es. Festa VIBE o assemblea" required />
+>>>>>>> Stashed changes
               </div>
               <div>
                 <label class="label-cap" for="ev-cat">Categoria</label>
@@ -443,8 +433,8 @@
                   <option value="festa">Festa / Nightlife</option>
                   <option value="assemblea">Assemblea d'Istituto</option>
                   <option value="torneo">Torneo Sportivo</option>
-                  <option value="incontro">Workshop / Orientamento</option>
-                  <option value="elezioni">Elezioni &amp; Lista</option>
+                  <option value="incontro">Incontro / Workshop</option>
+
                 </select>
               </div>
               <div>
@@ -461,7 +451,7 @@
               <textarea id="ev-desc" class="field-textarea" maxlength="1500" rows="2" placeholder="Dettagli su navette, iscrizioni o scaletta..."></textarea>
             </div>
             <div style="display: flex; justify-content: flex-end">
-              <button type="submit" class="btn btn-cobalt">Pubblica in Agenda</button>
+              <button type="submit" class="btn btn-primary">Pubblica in Agenda</button>
             </div>
           </form>
         </div>
@@ -475,263 +465,87 @@
           <button type="button" class="tab-pill" data-evcat="festa">Feste &amp; Nightlife</button>
           <button type="button" class="tab-pill" data-evcat="assemblea">Assemblee</button>
           <button type="button" class="tab-pill" data-evcat="torneo">Tornei</button>
-          <button type="button" class="tab-pill" data-evcat="incontro">Workshop</button>
-          <button type="button" class="tab-pill" data-evcat="elezioni">Elezioni</button>
+          <button type="button" class="tab-pill" data-evcat="incontro">Incontri</button>
+
         </div>
 
         <!-- Vertical Agenda Rows -->
         <div class="agenda-timeline" id="agenda-timeline"></div>
       </section>
 
-      <!-- ==================== VIEW 4: BADGECOVER 3D & MERCH ==================== -->
-      <section id="view-badge" class="page-view" aria-labelledby="badge-title">
-        <div class="page-header">
-          <span class="kicker">Design Lab · Student-Made</span>
-          <h1 id="badge-title">BadgeCover 3D <span class="serif-accent">&amp; Capsule Merch.</span></h1>
-          <p>Custodie rigide stampate in 3D dagli studenti del Pascal per proteggere il badge d'accesso e l'anteprima della collezione streetwear Lista VIBE.</p>
-        </div>
+      <!-- Vetrine BadgeCover e merchandising -->
+      <section id="view-badge" class="page-view" aria-label="Vetrine BadgeCover e merchandising">
+        <nav class="showcase-nav" aria-label="Vetrine">
+          <a class="btn btn-outline btn-sm" href="#badgecover">BadgeCover</a>
+          <a class="btn btn-outline btn-sm" href="#merchandising">Merchandising</a>
+        </nav>
 
-        <div class="studio-grid">
-          <!-- Interactive Blueprint 3D Stage -->
-          <div class="blueprint-stage" id="badge-stage">
-            <div style="position: relative; z-index: 1; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem">
-              <span class="kicker">Preview 3D Interattiva</span>
-              <span class="pill-tag pill-tag--ice" id="badge-price-pill">3€ · CONSEGNA A MANO</span>
+        <section id="badgecover" class="showcase-section" aria-labelledby="badge-title" data-reveal>
+          <div class="merch-hero badge-hero">
+            <div class="merch-hero__copy">
+              <h1 id="badge-title">BadgeCover.</h1>
+              <p>Cover per il badge scolastico, disponibili in versione classica o con grafica personalizzata. Ordini sul sito ufficiale e ritiro a scuola.</p>
+              <a class="btn btn-primary btn-neon" href="https://badgecover.lovable.app/" target="_blank" rel="noopener noreferrer">Acquista il tuo BadgeCover <span aria-hidden="true">↗</span></a>
             </div>
-
-            <div class="badge-rig" id="badge-rig">
-              <div class="badge-case" id="badge-case" data-finish="cobalt">
-                <div>
-                  <div class="badge-slot"></div>
-                  <div style="display: flex; justify-content: space-between; font-size: 0.62rem; font-weight: 700; opacity: 0.78">
-                    <span>SHELL 3D · PLA+</span>
-                    <span>ANTI-URTO</span>
-                  </div>
-                </div>
-
-                <div class="badge-insert">
-                  <div style="display: flex; align-items: center; justify-content: space-between">
-                    <img
-                      src="/logo-vibe-round.png"
-                      alt="Logo VIBE"
-                      style="width: 48px; height: 48px; border-radius: 50%; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.35)"
-                    />
-                    <div style="text-align: right; font-size: 0.6rem; font-weight: 700; line-height: 1.35">
-                      <div>PASCAL · COMANDINI</div>
-                      <div style="opacity: 0.78">STUDENT PASS</div>
-                    </div>
-                  </div>
-
-                  <div style="margin: auto 0">
-                    <div style="font-size: 0.6rem; font-weight: 700; letter-spacing: 0.08em; opacity: 0.75">INTESTATARIO</div>
-                    <div id="preview-badge-name" style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; word-break: break-word">
-                      ALEX ROSSI
-                    </div>
-                    <div id="preview-badge-class" style="font-size: 0.74rem; font-weight: 700; margin-top: 2px; opacity: 0.9">
-                      CLASSE 4A INF · EDIZIONE VIBE
-                    </div>
-                  </div>
-
-                  <div style="padding-top: 0.5rem; border-top: 1px dashed currentColor; display: flex; align-items: center; justify-content: space-between; opacity: 0.85">
-                    <svg width="98" height="20" viewBox="0 0 108 22" fill="currentColor" aria-hidden="true">
-                      <rect x="0" y="2" width="3" height="18"></rect>
-                      <rect x="6" y="2" width="1.5" height="18"></rect>
-                      <rect x="11" y="2" width="4" height="18"></rect>
-                      <rect x="18" y="2" width="2" height="18"></rect>
-                      <rect x="24" y="2" width="1.5" height="18"></rect>
-                      <rect x="29" y="2" width="5" height="18"></rect>
-                      <rect x="37" y="2" width="2" height="18"></rect>
-                      <rect x="43" y="2" width="3" height="18"></rect>
-                      <rect x="49" y="2" width="1.5" height="18"></rect>
-                      <rect x="54" y="2" width="4" height="18"></rect>
-                      <rect x="62" y="2" width="2" height="18"></rect>
-                      <rect x="67" y="2" width="3.5" height="18"></rect>
-                      <rect x="74" y="2" width="1.5" height="18"></rect>
-                      <rect x="79" y="2" width="4.5" height="18"></rect>
-                      <rect x="87" y="2" width="2" height="18"></rect>
-                      <rect x="93" y="2" width="3" height="18"></rect>
-                      <rect x="100" y="2" width="4" height="18"></rect>
-                    </svg>
-                    <span style="font-size: 0.6rem; font-weight: 700">NFC OK</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div style="position: relative; z-index: 1; font-size: 0.76rem; color: var(--blue-frost)">
-              Muovi il cursore o il dito sulla scocca per ruotarla in 3D
-            </div>
-          </div>
-
-          <!-- Customizer Controls -->
-          <div class="panel" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1.15rem">
-            <div>
-              <span class="kicker">Configuratore Rapido</span>
-              <h2 style="font-size: 1.55rem; color: #fff; margin-top: 0.25rem">Proteggi il tuo badge con stile.</h2>
-              <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.3rem">
-                Aggancio cordino rinforzato, precisione millimetrica e consegna gratuita direttamente a scuola.
-              </p>
-            </div>
-
-            <div>
-              <span class="label-cap">1. Finitura Scocca</span>
-              <div class="swatch-list" id="badge-finish-picker">
-                <button type="button" class="swatch-chip is-active" data-finish="cobalt">
-                  <span class="swatch-circle" style="background: #2563eb"></span>
-                  <span>Cobalt Blue</span>
-                </button>
-                <button type="button" class="swatch-chip" data-finish="obsidian">
-                  <span class="swatch-circle" style="background: #0f172a"></span>
-                  <span>Obsidian</span>
-                </button>
-                <button type="button" class="swatch-chip" data-finish="glacier">
-                  <span class="swatch-circle" style="background: #93c5fd"></span>
-                  <span>Glacier Ice</span>
-                </button>
-                <button type="button" class="swatch-chip" data-finish="paper">
-                  <span class="swatch-circle" style="background: #f8fafc"></span>
-                  <span>Paper White</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="form-2col">
-              <div>
-                <label class="label-cap" for="badge-custom-name">2. Nome sul badge</label>
-                <input type="text" id="badge-custom-name" class="field-input" maxlength="22" value="ALEX ROSSI" />
-              </div>
-              <div>
-                <label class="label-cap" for="badge-custom-class">Classe</label>
-                <input type="text" id="badge-custom-class" class="field-input" maxlength="14" value="4A INF" />
-              </div>
-            </div>
-
-            <div>
-              <label class="label-cap" for="badge-pack-select">3. Pacchetto Studenti</label>
-              <select id="badge-pack-select" class="field-select">
-                <option value="3€ · Singola Cover">1x Singola — 3€ (Consegna in classe)</option>
-                <option value="5€ · Coppia (2pz)">2x Pack Coppia — 5€ (2,50€ cad.)</option>
-                <option value="10€ · Squad (5pz)">5x Pack Amici — 10€ (2,00€ cad.)</option>
-                <option value="50€ · Bundle Classe">Bundle Classe (25 pezzi) — 50€</option>
-              </select>
-            </div>
-
-            <div style="margin-top: auto; padding-top: 0.4rem">
-              <button type="button" class="btn btn-cobalt" id="reserve-badge-btn" style="width: 100%">
-                <span>Simula prenotazione a scuola</span>
+            <figure class="badge-gallery">
+              <button type="button" class="badge-gallery__photo" id="badge-gallery-open" aria-label="Ingrandisci l'immagine ufficiale della BadgeCover" aria-haspopup="dialog">
+                <img src="./assets/badgecover/cover-ufficiale.png" width="650" height="336" alt="Vista prospettica della cover per badge scolastico" />
+                <span>Ingrandisci <span aria-hidden="true">↗</span></span>
               </button>
+              <figcaption>Immagine ufficiale utilizzata per entrambi i modelli.</figcaption>
+            </figure>
+          </div>
+
+          <dialog class="badge-lightbox panel" id="badge-gallery-dialog" aria-label="Immagine ufficiale della BadgeCover">
+            <form method="dialog"><button class="btn btn-outline btn-sm" autofocus>Chiudi</button></form>
+            <img src="./assets/badgecover/cover-ufficiale.png" width="650" height="336" alt="Vista prospettica della cover per badge scolastico" />
+          </dialog>
+
+          <div class="page-header page-header--row badge-models-header" data-reveal>
+            <h2>Modelli BadgeCover</h2>
+            <a class="btn btn-outline" href="https://badgecover.lovable.app/" target="_blank" rel="noopener noreferrer">Scopri tutti i modelli <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="badge-models">
+            <article class="panel badge-model" data-reveal>
+              <div><h3>Cover badge classica</h3><p>Scegli il colore della cover del tuo badge.</p></div>
+              <strong class="merch-price">3,00 € <small>/ pezzo</small></strong>
+            </article>
+            <article class="panel badge-model" data-reveal>
+              <div><h3>Cover badge personalizzata</h3><p>Personalizza la cover con la tua grafica stampata.</p></div>
+              <strong class="merch-price">3,00 € <small>/ pezzo</small></strong>
+            </article>
+          </div>
+        </section>
+
+        <section id="merchandising" class="showcase-section merch-showcase" aria-labelledby="merch-title">
+          <div class="merch-hero" data-reveal>
+            <div class="merch-hero__copy">
+              <span class="kicker">Merch ufficiale</span>
+              <h2 id="merch-title">Indossa<br /><span class="text-neon">VIBE.</span></h2>
+              <p>La collezione ufficiale dei Rappresentanti VIBE per Pascal e Comandini.</p>
+              <a class="btn btn-primary" href="https://script.google.com/macros/s/AKfycbywrT14t_Jw_sCfAqKOcyTX_bvzPgG6HVPcRmKsnSAcinWMGG9EMiGk-98C_NHjHWXGhA/exec" data-store-link target="_blank" rel="noopener noreferrer">Visita lo store ufficiale <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="merch-hero__mark">
+              <img src="./logo-vibe-round.png" width="600" height="600" alt="Logo originale Rappresentanti VIBE" />
             </div>
           </div>
-        </div>
 
-        <!-- Merch Drop Lookbook -->
-        <div class="page-header" style="margin-top: 2rem">
-          <span class="kicker">Lookbook · Drop 01</span>
-          <h2>Official Merch Lista VIBE</h2>
-          <p>Due capi iconici in cotone pesante con il patch circolare ricamato applicato sul petto.</p>
-        </div>
-
-        <div class="lookbook-grid">
-          <!-- Dark Midnight / Cobalt Hoodie Card -->
-          <article class="panel" style="padding: 1.35rem; display: flex; flex-direction: column; gap: 1rem">
-            <div class="garment-stage garment-stage--dark">
-              <svg width="210" height="200" viewBox="0 0 220 210" fill="none" aria-hidden="true">
-                <path
-                  id="hoodie-svg-body"
-                  d="M72 34 C84 18, 136 18, 148 34 L188 58 L206 146 L176 154 L166 96 L166 192 L54 192 L54 96 L44 154 L14 146 L32 58 Z"
-                  fill="#172554"
-                  stroke="rgba(147,197,253,0.48)"
-                  stroke-width="2"
-                  stroke-linejoin="round"
-                ></path>
-                <path d="M82 34 C94 52, 126 52, 138 34" stroke="rgba(255,255,255,0.3)" stroke-width="1.8"></path>
-                <path d="M78 142 L142 142 L148 182 L72 182 Z" fill="rgba(7,11,20,0.38)" stroke="rgba(147,197,253,0.28)" stroke-width="1.4"></path>
-              </svg>
-              <img
-                src="/logo-vibe-round.png"
-                alt="Patch VIBE su Hoodie"
-                style="position: absolute; width: 54px; height: 54px; border-radius: 50%; top: 74px; left: 50%; transform: translateX(-50%); background: #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.65)"
-              />
+          <section class="merch-catalog" aria-labelledby="merch-catalog-title">
+            <div class="page-header merch-catalog__header">
+              <h2 id="merch-catalog-title">La collezione</h2>
+              <label for="merch-school">Istituto <select id="merch-school" class="field-select"></select></label>
             </div>
+            <div class="merch-grid" id="merch-grid"></div>
+          </section>
 
-            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem">
-              <div>
-                <span class="kicker">480 GSM Heavyweight</span>
-                <h3 style="font-size: 1.28rem; color: #fff; margin-top: 0.15rem">Heavy Hoodie "VIBE Patch"</h3>
-              </div>
-              <span class="pill-tag pill-tag--blue">DROP INVERNO</span>
+          <aside class="merch-store" data-reveal aria-labelledby="merch-store-title">
+            <div>
+              <h2 id="merch-store-title">Store merchandising dei Rappresentanti VIBE</h2>
+              <p>Consulta prodotti, varianti e disponibilità direttamente sullo store.</p>
             </div>
-
-            <p style="font-size: 0.89rem; color: var(--text-secondary)">
-              Felpa boxy fit disponibile in <strong>Midnight Navy</strong> o <strong>Obsidian Black</strong> con patch ricamato ufficiale.
-            </p>
-
-            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem">
-              <div class="swatch-list" id="hoodie-color-picker">
-                <button type="button" class="swatch-chip is-active" data-hoodie-color="#172554">
-                  <span class="swatch-circle" style="background: #1d4ed8"></span>
-                  <span>Midnight Blue</span>
-                </button>
-                <button type="button" class="swatch-chip" data-hoodie-color="#111827">
-                  <span class="swatch-circle" style="background: #0f172a"></span>
-                  <span>Obsidian</span>
-                </button>
-              </div>
-            </div>
-
-            <div style="margin-top: auto; padding-top: 0.7rem; border-top: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem">
-              <div class="size-row" data-merch-sizes>
-                <button type="button" class="size-btn">S</button>
-                <button type="button" class="size-btn is-active">M</button>
-                <button type="button" class="size-btn">L</button>
-                <button type="button" class="size-btn">XL</button>
-              </div>
-              <button type="button" class="btn btn-cobalt btn-sm" data-merch-notify="Heavy Hoodie VIBE Patch">Avvisami al Drop</button>
-            </div>
-          </article>
-
-          <!-- Inverted Paper White Boxy Tee Card -->
-          <article class="panel-paper" style="padding: 1.35rem; display: flex; flex-direction: column; gap: 1rem">
-            <div class="garment-stage garment-stage--light">
-              <svg width="210" height="200" viewBox="0 0 220 210" fill="none" aria-hidden="true">
-                <path
-                  d="M78 32 C94 42, 126 42, 142 32 L194 54 L178 104 L156 94 L156 190 L64 190 L64 94 L42 104 L26 54 Z"
-                  fill="#ffffff"
-                  stroke="#94a3b8"
-                  stroke-width="2"
-                  stroke-linejoin="round"
-                ></path>
-              </svg>
-              <img
-                src="/logo-vibe-round.png"
-                alt="Patch VIBE su Boxy Tee"
-                style="position: absolute; width: 58px; height: 58px; border-radius: 50%; top: 76px; left: 50%; transform: translateX(-50%); box-shadow: 0 8px 20px rgba(15,23,42,0.22)"
-              />
-            </div>
-
-            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem">
-              <div>
-                <span class="kicker kicker--dark">260 GSM Heavy Jersey</span>
-                <h3 style="font-size: 1.28rem; color: var(--ink-dark); margin-top: 0.15rem">Boxy Tee "Ice Paper"</h3>
-              </div>
-              <span class="pill-tag" style="background: #dbeafe; color: #1d4ed8">LIMITED</span>
-            </div>
-
-            <p style="font-size: 0.89rem; color: var(--ink-dark-muted)">
-              T-shirt taglio ampio bianco ghiaccio con contrasto netto del patch nero ricamato ed etichetta numerata d'istituto.
-            </p>
-
-            <div style="margin-top: auto; padding-top: 0.7rem; border-top: 1px solid #d7e1f2; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem">
-              <div class="size-row" data-merch-sizes>
-                <button type="button" class="size-btn" style="border-color: #cbd5e1; color: var(--ink-dark)">S</button>
-                <button type="button" class="size-btn" style="border-color: #cbd5e1; color: var(--ink-dark)">M</button>
-                <button type="button" class="size-btn is-active">L</button>
-                <button type="button" class="size-btn" style="border-color: #cbd5e1; color: var(--ink-dark)">XL</button>
-              </div>
-              <button type="button" class="btn btn-dark-solid btn-sm" data-merch-notify="Boxy Tee Ice Paper">Avvisami al Drop</button>
-            </div>
-          </article>
-        </div>
+            <a class="btn btn-primary" href="https://script.google.com/macros/s/AKfycbywrT14t_Jw_sCfAqKOcyTX_bvzPgG6HVPcRmKsnSAcinWMGG9EMiGk-98C_NHjHWXGhA/exec" data-store-link target="_blank" rel="noopener noreferrer">Apri lo store <span aria-hidden="true">↗</span></a>
+          </aside>
+        </section>
       </section>
 
       <!-- ==================== VIEW 5: SEGNALAZIONI ==================== -->
@@ -739,31 +553,31 @@
         <div class="page-header">
           <span class="kicker">Sportello Studenti 24/7</span>
           <h1 id="segnala-title">Fatti sentire, <span class="serif-accent">senza filtri.</span></h1>
-          <p>Segnala disservizi in aula, bagni, riscaldamento o proponi un evento. Scegli se firmarti o restare completamente anonimo.</p>
+          <p>Prova lo sportello dei Rappresentanti VIBE con dati di esempio. Nome, cognome, classe e messaggio vengono salvati in questo browser. La demo non invia segnalazioni allo staff e chi usa questo browser può consultare i dati dalla Demo Staff.</p>
         </div>
 
         <div class="report-grid">
           <!-- Report Submission Card -->
-          <div class="panel" style="padding: 1.5rem; border-top: 3px solid var(--blue-primary)">
-            <div class="segmented-toggle" role="tablist" aria-label="Modalità segnalazione">
-              <button type="button" class="segmented-toggle__btn is-active" id="mode-signed-btn">Con Nome e Classe</button>
-              <button type="button" class="segmented-toggle__btn" id="mode-anon-btn">100% Anonimo</button>
-            </div>
-
+          <div class="panel report-form-panel" style="padding: 1.5rem">
             <form id="segnalazione-form" novalidate style="display: grid; gap: 1rem">
-              <div id="signed-identity-row" class="form-2col">
+              <div class="form-2col">
                 <div>
+<<<<<<< Updated upstream
                   <label class="label-cap" for="seg-name">Nome e Cognome</label>
                   <input type="text" id="seg-name" class="field-input" maxlength="80" placeholder="Es. Matteo Conti" autocomplete="name" />
                 </div>
                 <div>
                   <label class="label-cap" for="seg-class">Classe</label>
                   <input type="text" id="seg-class" class="field-input" maxlength="10" placeholder="Es. 3B INF / 4A LIC" />
+=======
+                  <label class="label-cap" for="seg-name">Nome e cognome *</label>
+                  <input type="text" id="seg-name" class="field-input" maxlength="70" placeholder="Es. Matteo Conti" autocomplete="off" required />
                 </div>
-              </div>
-
-              <div id="anon-shield-note" class="is-hidden" style="padding: 0.8rem 0.95rem; border-radius: var(--radius-md); background: rgba(37, 99, 235, 0.14); border: 1px solid rgba(59, 130, 246, 0.4); font-size: 0.84rem; color: #dbeafe">
-                <strong>Anonimato attivo:</strong> nessun dato personale viene registrato. Indica il plesso e l'aula se vuoi aiutarci a intervenire più in fretta.
+                <div>
+                  <label class="label-cap" for="seg-class">Classe *</label>
+                  <input type="text" id="seg-class" class="field-input" maxlength="14" placeholder="Es. 3B INF / 4A LIC" required />
+>>>>>>> Stashed changes
+                </div>
               </div>
 
               <div>
@@ -788,7 +602,7 @@
               <div>
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem">
                   <label class="label-cap" for="seg-message" style="margin-bottom: 0">Messaggio</label>
-                  <span id="seg-word-counter" style="font-size: 0.74rem; font-weight: 600; color: var(--text-secondary)">0 / 500 parole</span>
+                  <span id="seg-word-counter">0 / 500 parole</span>
                 </div>
                 <textarea
                   id="seg-message"
@@ -814,15 +628,15 @@
               <div id="seg-success-box" class="notice-box notice-box--ok is-hidden" role="status">
                 <div style="width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem">
                   <div>
-                    <div style="font-weight: 700">Ticket registrato con successo</div>
+                    <div style="font-weight: 700">Ticket salvato in questo browser</div>
                     <div style="font-size: 0.8rem">Codice ricevuta: <strong id="seg-ticket-code">#VIBE-0000</strong></div>
                   </div>
                   <button type="button" class="action-chip" id="copy-ticket-btn">Copia codice</button>
                 </div>
               </div>
 
-              <button type="submit" class="btn btn-cobalt" style="width: 100%">
-                <span>Invia ai Rappresentanti VIBE</span>
+              <button type="submit" class="btn btn-primary" style="width: 100%">
+                <span>Registra ticket demo</span>
               </button>
             </form>
           </div>
@@ -831,10 +645,10 @@
           <div class="panel" style="padding: 1.4rem">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 1rem">
               <div>
-                <span class="kicker" id="board-kicker">Bacheca Trasparenza</span>
-                <h3 style="font-size: 1.25rem; color: #fff; margin-top: 0.15rem">Ticket &amp; Interventi recenti</h3>
+                <span class="kicker" id="board-kicker">Bacheca locale</span>
+                <h3 style="font-size: 1.25rem; color: #FFFFFF; margin-top: 0.15rem">Stato delle segnalazioni</h3>
               </div>
-              <span class="pill-tag pill-tag--blue" id="tickets-count-pill">3 TICKET</span>
+              <span class="pill-tag pill-tag--solid" id="tickets-count-pill">0 TICKET</span>
             </div>
             <div class="ticket-list" id="tickets-list"></div>
           </div>
@@ -844,10 +658,10 @@
       <!-- Footer -->
       <footer class="app-footer" id="vibe-footer" title="Triplo tap per attivare la Console Demo Rappresentanti">
         <div style="display: flex; align-items: center; gap: 0.6rem">
-          <img src="/logo-vibe-round.png" alt="Logo Lista VIBE" style="width: 26px; height: 26px; border-radius: 50%; background: var(--paper)" />
-          <span>© 2026 <strong style="color: var(--text-primary)">Lista VIBE</strong> · Istituto B. Pascal – Comandini</span>
+          <img src="./logo-vibe-round.png" alt="Logo Rappresentanti VIBE" style="width: 26px; height: 26px; border-radius: 50%; background: var(--paper)" />
+          <span>© 2026 <strong style="color: var(--text-primary)">Rappresentanti VIBE</strong> · Istituto B. Pascal – Comandini</span>
         </div>
-        <div>Portale Studenti · Prototipo Grafico Interattivo</div>
+        <div>Portale dei rappresentanti d’Istituto</div>
       </footer>
     </div>
   </main>
@@ -887,7 +701,7 @@
         <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
         <line x1="12" y1="22.08" x2="12" y2="12"></line>
       </svg>
-      <span>3D &amp; Merch</span>
+      <span>Vetrine</span>
     </button>
     <button type="button" class="mobile-tab__btn" data-nav="segnala">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
