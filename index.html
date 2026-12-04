@@ -385,7 +385,7 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input type="search" id="proposte-search" class="field-input" placeholder="Cerca nel programma..." aria-label="Cerca proposte" />
+            <input type="search" id="proposte-search" class="field-input" maxlength="80" placeholder="Cerca nel programma..." aria-label="Cerca proposte" />
           </div>
         </div>
 
@@ -435,7 +435,7 @@
             <div class="form-2col">
               <div>
                 <label class="label-cap" for="ev-title">Titolo evento</label>
-                <input type="text" id="ev-title" class="field-input" placeholder="Es. Blue Night Party o Assemblea" required />
+                <input type="text" id="ev-title" class="field-input" maxlength="120" placeholder="Es. Blue Night Party o Assemblea" required />
               </div>
               <div>
                 <label class="label-cap" for="ev-cat">Categoria</label>
@@ -453,12 +453,12 @@
               </div>
               <div>
                 <label class="label-cap" for="ev-place">Orario &amp; Luogo</label>
-                <input type="text" id="ev-place" class="field-input" placeholder="Es. 22:30 · Club Riviera" required />
+                <input type="text" id="ev-place" class="field-input" maxlength="160" placeholder="Es. 22:30 · Club Riviera" required />
               </div>
             </div>
             <div>
               <label class="label-cap" for="ev-desc">Descrizione e info utili</label>
-              <textarea id="ev-desc" class="field-textarea" rows="2" placeholder="Dettagli su navette, iscrizioni o scaletta..."></textarea>
+              <textarea id="ev-desc" class="field-textarea" maxlength="1500" rows="2" placeholder="Dettagli su navette, iscrizioni o scaletta..."></textarea>
             </div>
             <div style="display: flex; justify-content: flex-end">
               <button type="submit" class="btn btn-cobalt">Pubblica in Agenda</button>
@@ -754,11 +754,11 @@
               <div id="signed-identity-row" class="form-2col">
                 <div>
                   <label class="label-cap" for="seg-name">Nome e Cognome</label>
-                  <input type="text" id="seg-name" class="field-input" maxlength="70" placeholder="Es. Matteo Conti" autocomplete="name" />
+                  <input type="text" id="seg-name" class="field-input" maxlength="80" placeholder="Es. Matteo Conti" autocomplete="name" />
                 </div>
                 <div>
                   <label class="label-cap" for="seg-class">Classe</label>
-                  <input type="text" id="seg-class" class="field-input" maxlength="14" placeholder="Es. 3B INF / 4A LIC" />
+                  <input type="text" id="seg-class" class="field-input" maxlength="10" placeholder="Es. 3B INF / 4A LIC" />
                 </div>
               </div>
 
@@ -793,6 +793,7 @@
                 <textarea
                   id="seg-message"
                   class="field-textarea"
+                  maxlength="4000"
                   rows="5"
                   placeholder="Descrivi il problema (es. piano, aula, orario) oppure racconta la tua proposta per l'istituto..."
                 ></textarea>

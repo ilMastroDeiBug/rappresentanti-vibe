@@ -2,12 +2,23 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isSignedIn() {
-      return request.auth != null;
+    function isVeroAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'marsid.salia.stud@ispascalcomandini.it',
+          'alessia.scarpetta.stud@ispascalcomandini.it',
+          'alessandro.stortini.stud@ispascalcomandini.it',
+          'davide.arfelli.stud@ispascalcomandini.it',
+          'bazzo.tech.guides@gmail.com',
+          'nick.caminati.stud@ispascalcomandini.it'
+        ];
     }
 
-    function isStaff() {
-      return isSignedIn() && request.auth.token.admin == true;
+    function hasOffensiveLanguage(value) {
+      return value.matches(
+        '(?is).*(cazzo|cazzi|vaffanculo|stronzo|stronza|stronzi|merda|puttana|troia|bastardo|bastarda|coglione|coglioni|fanculo|negro|frocio|handicappato|ritardato|porcodio|diocane|madonnaputtana).*'
+      );
     }
 
     function validEvent() {
@@ -20,6 +31,8 @@ service cloud.firestore {
         && request.resource.data.titolo is string
         && request.resource.data.titolo.size() > 0
         && request.resource.data.titolo.size() <= 120
+        && !request.resource.data.titolo.matches('.*[<>].*')
+        && !hasOffensiveLanguage(request.resource.data.titolo)
         && request.resource.data.data is string
         && request.resource.data.data.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
         && request.resource.data.categoria in [
@@ -27,48 +40,78 @@ service cloud.firestore {
         ]
         && request.resource.data.orario is string
         && request.resource.data.orario.size() <= 160
+        && !request.resource.data.orario.matches('.*[<>].*')
+        && !hasOffensiveLanguage(request.resource.data.orario)
         && request.resource.data.descrizione is string
         && request.resource.data.descrizione.size() <= 1500
-        && request.resource.data.creatoIl == request.time;
+        && !request.resource.data.descrizione.matches('.*[<>].*')
+        && !hasOffensiveLanguage(request.resource.data.descrizione)
+        && (
+          request.resource.data.creatoIl == request.time
+          || (
+            request.resource.data.creatoIl is string
+            && request.resource.data.creatoIl.size() <= 40
+          )
+        );
     }
 
     function validReport() {
       return request.resource.data.keys().hasAll([
-          'nome', 'classe', 'problema', 'dataInvio', 'plesso',
-          'categoria', 'anonima', 'codice'
+          'nome', 'classe', 'problema', 'dataInvio'
         ])
         && request.resource.data.keys().hasOnly([
-          'nome', 'classe', 'problema', 'dataInvio', 'plesso',
-          'categoria', 'anonima', 'codice'
+          'nome', 'classe', 'problema', 'dataInvio',
+          'plesso', 'categoria', 'anonima', 'codice'
         ])
         && request.resource.data.nome is string
-        && request.resource.data.nome.size() <= 70
+        && request.resource.data.nome.size() <= 80
+        && !request.resource.data.nome.matches('.*[<>].*')
+        && !hasOffensiveLanguage(request.resource.data.nome)
         && request.resource.data.classe is string
-        && request.resource.data.classe.size() <= 14
+        && request.resource.data.classe.size() <= 10
+        && !request.resource.data.classe.matches('.*[<>].*')
+        && !hasOffensiveLanguage(request.resource.data.classe)
         && request.resource.data.problema is string
-        && request.resource.data.problema.size() >= 8
-        && request.resource.data.problema.size() <= 20000
-        && request.resource.data.plesso in [
-          'ITT Pascal', 'Liceo Comandini', 'Entrambi i plessi'
-        ]
-        && request.resource.data.categoria in [
-          'Strutture & Aule', 'Proposta & Eventi',
-          'Didattica & Spazi', 'Trasporti & Altro'
-        ]
-        && request.resource.data.anonima is bool
+        && request.resource.data.problema.size() <= 4000
+        && !request.resource.data.problema.matches('.*[<>].*')
+        && !hasOffensiveLanguage(request.resource.data.problema)
         && (
-          (request.resource.data.anonima == true
-            && request.resource.data.nome == ''
-            && request.resource.data.classe == '')
-          || (request.resource.data.anonima == false
-            && request.resource.data.nome.size() > 0)
+          !('plesso' in request.resource.data)
+          || request.resource.data.plesso in [
+            'ITT Pascal', 'Liceo Comandini', 'Entrambi i plessi'
+          ]
         )
-        && request.resource.data.codice is string
-        && request.resource.data.codice.matches('^VIBE-[A-F0-9]{16}$')
-        && request.resource.data.dataInvio == request.time;
+        && (
+          !('categoria' in request.resource.data)
+          || request.resource.data.categoria in [
+            'Strutture & Aule', 'Proposta & Eventi',
+            'Didattica & Spazi', 'Trasporti & Altro'
+          ]
+        )
+        && (
+          !('anonima' in request.resource.data)
+          || (
+            request.resource.data.anonima is bool
+            && (
+              (request.resource.data.anonima == true
+                && request.resource.data.nome == ''
+                && request.resource.data.classe == '')
+              || (request.resource.data.anonima == false
+                && request.resource.data.nome.size() > 0)
+            )
+          )
+        )
+        && (
+          !('codice' in request.resource.data)
+          || (
+            request.resource.data.codice is string
+            && request.resource.data.codice.matches('^VIBE-[A-F0-9]{16}$')
+          )
+        );
     }
 
     function validPublicTicket(ticketCode) {
+      let reportPath = /databases/$(database)/documents/segnalazioni/$(request.resource.data.reportId);
       return request.resource.data.keys().hasAll([
           'code', 'reportId', 'plesso', 'type', 'author', 'status', 'createdAt'
         ])
@@ -78,7 +121,7 @@ service cloud.firestore {
         && ticketCode.matches('^VIBE-[A-F0-9]{16}$')
         && request.resource.data.code == ticketCode
         && request.resource.data.reportId is string
-        && request.resource.data.reportId.size() > 0
+        && request.resource.data.reportId.matches('^[A-Za-z0-9]{20}$')
         && request.resource.data.plesso in [
           'ITT Pascal', 'Liceo Comandini', 'Entrambi i plessi'
         ]
@@ -91,46 +134,34 @@ service cloud.firestore {
         ]
         && request.resource.data.status == 'IN ANALISI'
         && request.resource.data.createdAt == request.time
-        && existsAfter(
-          /databases/$(database)/documents/segnalazioni/$(request.resource.data.reportId)
-        )
-        && getAfter(
-          /databases/$(database)/documents/segnalazioni/$(request.resource.data.reportId)
-        ).data.codice == ticketCode
-        && getAfter(
-          /databases/$(database)/documents/segnalazioni/$(request.resource.data.reportId)
-        ).data.plesso == request.resource.data.plesso
-        && getAfter(
-          /databases/$(database)/documents/segnalazioni/$(request.resource.data.reportId)
-        ).data.categoria == request.resource.data.type
-        && getAfter(
-          /databases/$(database)/documents/segnalazioni/$(request.resource.data.reportId)
-        ).data.anonima
+        && existsAfter(reportPath)
+        && getAfter(reportPath).data.codice == ticketCode
+        && getAfter(reportPath).data.plesso == request.resource.data.plesso
+        && getAfter(reportPath).data.categoria == request.resource.data.type
+        && getAfter(reportPath).data.anonima
           == (request.resource.data.author == 'Segnalazione Anonima');
     }
 
-    match /eventi/{eventId} {
+    match /eventi/{eventoId} {
       allow read: if true;
-      allow create: if isStaff() && validEvent();
-      allow update: if false;
-      allow delete: if isStaff();
+      allow create, update: if isVeroAdmin() && validEvent();
+      allow delete: if isVeroAdmin();
     }
 
-    match /segnalazioni/{reportId} {
-      allow read: if isStaff();
-      allow create: if isSignedIn() && validReport();
-      allow update, delete: if isStaff();
+    match /segnalazioni/{segnalazioneId} {
+      allow create: if validReport();
+      allow read, update, delete: if isVeroAdmin();
     }
 
     match /tickets/{ticketCode} {
       allow read: if true;
-      allow create: if isSignedIn() && validPublicTicket(ticketCode);
-      allow update: if isStaff()
+      allow create: if request.auth != null && validPublicTicket(ticketCode);
+      allow update: if isVeroAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && request.resource.data.status in [
           'IN ANALISI', 'PRESO IN CARICO', 'RISOLTO'
         ];
-      allow delete: if isStaff();
+      allow delete: if isVeroAdmin();
     }
   }
 }

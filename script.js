@@ -3,10 +3,10 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
 import {
   getAuth,
-  getIdTokenResult,
   onAuthStateChanged,
   signInAnonymously,
   signInWithEmailAndPassword,
+  sendEmailVerification,
   signOut,
 } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
 import {
@@ -14,6 +14,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getFirestore,
   limit,
   onSnapshot,
@@ -347,8 +348,89 @@ const DEFAULT_TICKETS = [
   },
 ];
 
-const OFFENSIVE_REGEX =
-  /\b(cazz[oi]|vaffanculo|stronzo|stronza|stronzi|merda|puttana|troia|bastardo|bastarda|coglione|coglioni|fanculo|negro|frocio|handicappato|ritardato|porco\s*dio|dio\s*cane|madonna\s*puttana)\b/i;
+const OFFENSIVE_TERMS = [
+  'cazzo', 'cazzi', 'vaffanculo', 'stronzo', 'stronza', 'stronzi', 'merda',
+  'puttana', 'troia', 'bastardo', 'bastarda', 'coglione', 'coglioni',
+  'fanculo', 'negro', 'frocio', 'handicappato', 'ritardato', 'porcodio',
+  'diocane', 'madonnaputtana',
+];
+
+function normalizePlainText(value) {
+  return String(value || '')
+    .normalize('NFC')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200D\uFEFF]/g, '');
+}
+
+function containsOffensiveLanguage(value) {
+  const normalized = normalizePlainText(value)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+  return OFFENSIVE_TERMS.some((term) => normalized.includes(term));
+}
+
+function containsMarkupDelimiters(value) {
+  return /[<>]/.test(value);
+}
+
+function staffLoginErrorMessage(error) {
+  switch (error?.code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+    case 'auth/invalid-email':
+      return 'Email o password non corretti.';
+    case 'auth/user-disabled':
+      return 'Questo account Staff è disabilitato in Firebase Authentication.';
+    case 'auth/operation-not-allowed':
+      return 'Abilita Email/Password in Firebase Authentication.';
+    case 'auth/unauthorized-domain':
+      return 'Aggiungi il dominio del sito a Authentication → Settings → Authorized domains.';
+    case 'auth/invalid-api-key':
+      return 'Configurazione Firebase non valida: controlla il progetto e la Web API key.';
+    case 'auth/too-many-requests':
+      return 'Troppi tentativi: attendi e riprova.';
+    case 'auth/network-request-failed':
+      return 'Connessione a Firebase non disponibile.';
+    case 'permission-denied':
+      return 'Firebase ha autenticato l’account ma Firestore nega l’accesso. Verifica email, allowlist e regole pubblicate.';
+    default:
+      return 'Accesso non riuscito. Controlla la configurazione Firebase e riprova.';
+  }
+}
+
+function anonymousAuthErrorMessage(error) {
+  switch (error?.code) {
+    case 'auth/operation-not-allowed':
+      return 'Invio non disponibile: abilita Anonymous in Firebase Authentication.';
+    case 'auth/unauthorized-domain':
+      return 'Dominio non autorizzato: aggiungilo in Authentication → Settings → Authorized domains.';
+    case 'auth/invalid-api-key':
+    case 'auth/app-not-authorized':
+      return 'Configurazione Firebase o restrizioni della Web API key non corrette.';
+    case 'auth/network-request-failed':
+      return 'Rete non raggiungibile: controlla connessione, firewall e blocchi del browser.';
+    case 'auth/too-many-requests':
+      return 'Troppi tentativi di accesso anonimo: attendi e riprova.';
+    default:
+      return `Accesso anonimo fallito (${error?.code || 'errore Firebase'}). Controlla Firebase Authentication.`;
+  }
+}
+
+function reportWriteErrorMessage(error) {
+  switch (error?.code) {
+    case 'permission-denied':
+      return 'Firestore ha rifiutato il ticket: pubblica le regole aggiornate e verifica il progetto Firebase.';
+    case 'unauthenticated':
+      return 'Sessione anonima scaduta: ricarica la pagina e riprova.';
+    case 'unavailable':
+    case 'network-request-failed':
+      return 'Firestore non raggiungibile: controlla connessione, firewall e blocchi del browser.';
+    default:
+      return `Invio fallito (${error?.code || 'errore Firestore'}). Controlla le regole e riprova.`;
+  }
+}
 
 function mapFirebaseEvent(snapshot) {
   const data = snapshot.data();
@@ -430,6 +512,29 @@ export function initVibeApp() {
   let ticketsList = loadJson(STORAGE_KEYS.tickets, DEFAULT_TICKETS);
 
   const $ = (id) => document.getElementById(id);
+
+  document.addEventListener(
+    'input',
+    (event) => {
+      const input = event.target;
+      if (
+        !(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)
+        || (input instanceof HTMLInputElement && !['text', 'search'].includes(input.type))
+      ) {
+        return;
+      }
+
+      const normalized = normalizePlainText(input.value);
+      if (normalized === input.value) return;
+      const cursor = input.selectionStart;
+      input.value = normalized;
+      if (cursor !== null) {
+        const safeCursor = Math.min(cursor, normalized.length);
+        input.setSelectionRange(safeCursor, safeCursor);
+      }
+    },
+    { signal }
+  );
 
   function showToast(message) {
     const toast = $('app-toast');
@@ -850,7 +955,7 @@ export function initVibeApp() {
           </div>
           <div>
             <label class="label-cap" for="staff-auth-email">Email</label>
-            <input id="staff-auth-email" class="field-input" type="email" autocomplete="username" required />
+            <input id="staff-auth-email" class="field-input" type="email" maxlength="254" autocomplete="username" required />
           </div>
           <div>
             <label class="label-cap" for="staff-auth-password">Password</label>
@@ -900,21 +1005,22 @@ export function initVibeApp() {
           if (submitButton) submitButton.disabled = true;
           try {
             const credential = await signInWithEmailAndPassword(auth, email, password);
-            const token = await getIdTokenResult(credential.user, true);
-            if (token.claims.admin !== true) {
+            if (!credential.user.emailVerified) {
+              await sendEmailVerification(credential.user);
               await signOut(auth);
               if (errorBox) {
-                errorBox.textContent = 'Questo account non è autorizzato per l’area Staff.';
+                errorBox.textContent = 'Account non verificato: controlla la posta e conferma l’indirizzo email.';
                 errorBox.classList.remove('is-hidden');
               }
               return;
             }
+            await getDoc(doc(db, 'segnalazioni', '__staff_access_probe__'));
             authDialog?.close();
             showToast('Accesso Staff effettuato');
           } catch (error) {
             console.error('Firebase Staff sign-in failed:', error);
             if (errorBox) {
-              errorBox.textContent = 'Accesso non riuscito. Verifica credenziali e connessione.';
+              errorBox.textContent = staffLoginErrorMessage(error);
               errorBox.classList.remove('is-hidden');
             }
           } finally {
@@ -994,17 +1100,23 @@ export function initVibeApp() {
   };
 
   function downloadEventIcs(ev) {
+    const escapeIcsText = (value) =>
+      normalizePlainText(value)
+        .replace(/\\/g, '\\\\')
+        .replace(/\r\n|\r|\n/g, '\\n')
+        .replace(/,/g, '\\,')
+        .replace(/;/g, '\\;');
     const cleanDate = (ev.date || offsetDateISO(7)).replace(/-/g, '');
     const ics = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
       'PRODID:-//Lista VIBE//Pascal Comandini//IT',
       'BEGIN:VEVENT',
-      `UID:${ev.id}@listavibe.local`,
+      `UID:${escapeIcsText(`${ev.id}@listavibe.local`)}`,
       `DTSTART;VALUE=DATE:${cleanDate}`,
-      `SUMMARY:${ev.title} - Lista VIBE`,
-      `LOCATION:${ev.place || 'Istituto Pascal-Comandini'}`,
-      `DESCRIPTION:${(ev.desc || '').replace(/\n/g, ' ')}`,
+      `SUMMARY:${escapeIcsText(`${ev.title} - Lista VIBE`)}`,
+      `LOCATION:${escapeIcsText(ev.place || 'Istituto Pascal-Comandini')}`,
+      `DESCRIPTION:${escapeIcsText(ev.desc || '')}`,
       'END:VEVENT',
       'END:VCALENDAR',
     ].join('\r\n');
@@ -1192,15 +1304,33 @@ export function initVibeApp() {
       const placeEl = $('ev-place');
       const descEl = $('ev-desc');
 
-      const title = (titleEl?.value || '').trim();
+      const title = normalizePlainText(titleEl?.value || '').trim();
       const date = (dateEl?.value || '').trim();
-      const place = (placeEl?.value || '').trim();
-      const desc = (descEl?.value || '').trim();
+      const place = normalizePlainText(placeEl?.value || '').trim();
+      const desc = normalizePlainText(descEl?.value || '').trim();
       const cat = catEl?.value || 'festa';
 
       if (!title || !date) {
         showToast('Inserisci almeno titolo e data dell’evento');
         titleEl?.focus();
+        return;
+      }
+
+      if (
+        [title, place, desc].some(containsMarkupDelimiters)
+        || [title, place].some((value) => /[\r\n]/.test(value))
+      ) {
+        showToast('Rimuovi i caratteri < e > e gli a capo da titolo e luogo.');
+        return;
+      }
+
+      if ([title, place, desc].some(containsOffensiveLanguage)) {
+        showToast('Riformula il testo dell’evento senza insulti o linguaggio offensivo.');
+        return;
+      }
+
+      if (!['festa', 'assemblea', 'torneo', 'incontro', 'elezioni'].includes(cat)) {
+        showToast('Categoria evento non valida.');
         return;
       }
 
@@ -1277,7 +1407,10 @@ export function initVibeApp() {
     'input',
     (e) => {
       const out = $('preview-badge-name');
-      if (out) out.textContent = (e.target.value || 'STUDENTE VIBE').toUpperCase();
+      const name = normalizePlainText(e.target.value || 'STUDENTE VIBE');
+      if (out) {
+        out.textContent = containsOffensiveLanguage(name) ? 'STUDENTE VIBE' : name.toUpperCase();
+      }
     },
     { signal }
   );
@@ -1286,7 +1419,8 @@ export function initVibeApp() {
     'input',
     (e) => {
       const out = $('preview-badge-class');
-      const val = (e.target.value || 'PASCAL · COMANDINI').toUpperCase();
+      const value = normalizePlainText(e.target.value || 'PASCAL · COMANDINI');
+      const val = containsOffensiveLanguage(value) ? 'PASCAL · COMANDINI' : value.toUpperCase();
       if (out) out.textContent = `CLASSE ${val} · EDIZIONE VIBE`;
     },
     { signal }
@@ -1304,8 +1438,13 @@ export function initVibeApp() {
   $('reserve-badge-btn')?.addEventListener(
     'click',
     () => {
-      const name = ($('badge-custom-name')?.value || 'Studente').trim();
+      const name = normalizePlainText($('badge-custom-name')?.value || 'Studente').trim();
       const pack = $('badge-pack-select')?.value || '3€';
+      const className = normalizePlainText($('badge-custom-class')?.value || '');
+      if (containsOffensiveLanguage(`${name} ${className}`)) {
+        showToast('Rimuovi il linguaggio offensivo dal testo del badge.');
+        return;
+      }
       showToast(`Prenotazione simulata per ${name} (${pack})`);
     },
     { signal }
@@ -1526,15 +1665,31 @@ export function initVibeApp() {
       e.preventDefault();
       successBox?.classList.add('is-hidden');
 
-      const nameVal = ($('seg-name')?.value || '').trim();
-      const classVal = ($('seg-class')?.value || '').trim();
-      const msgVal = (segMessage?.value || '').trim();
+      const nameVal = normalizePlainText($('seg-name')?.value || '').trim();
+      const classVal = normalizePlainText($('seg-class')?.value || '').trim();
+      const msgVal = normalizePlainText(segMessage?.value || '').trim();
       const words = countWords(msgVal);
+      const submittedName = isAnonymousMode ? '' : nameVal;
+      const submittedClass = isAnonymousMode ? '' : classVal;
 
-      if (!isAnonymousMode && !nameVal) {
+      if (!isAnonymousMode && !submittedName) {
         if (errorText) errorText.textContent = 'Inserisci nome e cognome oppure passa a "100% Anonimo".';
         errorBox?.classList.remove('is-hidden');
         $('seg-name')?.focus();
+        return;
+      }
+
+      if (
+        submittedName.length > 80 ||
+        submittedClass.length > 10 ||
+        msgVal.length > 4000 ||
+        containsMarkupDelimiters(`${submittedName} ${submittedClass} ${msgVal}`)
+      ) {
+        if (errorText) {
+          errorText.textContent =
+            'Rimuovi i caratteri < e > e verifica i limiti: classe 10, messaggio 4000 caratteri.';
+          errorBox?.classList.remove('is-hidden');
+        }
         return;
       }
 
@@ -1551,7 +1706,7 @@ export function initVibeApp() {
         return;
       }
 
-      if (OFFENSIVE_REGEX.test(`${nameVal} ${classVal} ${msgVal}`)) {
+      if (containsOffensiveLanguage(`${submittedName} ${submittedClass} ${msgVal}`)) {
         if (errorText) errorText.textContent = 'Linguaggio offensivo rilevato: riscrivi la segnalazione in modo costruttivo.';
         errorBox?.classList.remove('is-hidden');
         return;
@@ -1566,10 +1721,7 @@ export function initVibeApp() {
         } catch (error) {
           console.error('Firebase anonymous sign-in failed:', error);
           if (errorText) {
-            errorText.textContent =
-              error.code === 'auth/operation-not-allowed'
-                ? 'Invio segnalazioni non disponibile: abilita Anonymous in Firebase.'
-                : 'Connessione Firebase non disponibile. Riprova tra poco.';
+            errorText.textContent = anonymousAuthErrorMessage(error);
             errorBox?.classList.remove('is-hidden');
           }
           if (submitButton) submitButton.disabled = false;
@@ -1585,8 +1737,8 @@ export function initVibeApp() {
         const reportRef = doc(collection(db, 'segnalazioni'));
         const ticketRef = doc(db, 'tickets', code);
         const batch = writeBatch(db);
-        const reportName = isAnonymousMode ? '' : nameVal;
-        const reportClass = isAnonymousMode ? '' : classVal.toUpperCase();
+        const reportName = submittedName;
+        const reportClass = submittedClass.toUpperCase();
 
         batch.set(reportRef, {
           nome: reportName,
@@ -1618,7 +1770,7 @@ export function initVibeApp() {
       } catch (error) {
         console.error('Firebase report submission failed:', error);
         if (errorText) {
-          errorText.textContent = 'Invio non riuscito. Riprova tra poco.';
+          errorText.textContent = reportWriteErrorMessage(error);
           errorBox?.classList.remove('is-hidden');
         }
       } finally {
@@ -1696,15 +1848,14 @@ export function initVibeApp() {
     if (disposed) return;
     if (!user) return;
     if (user.isAnonymous) return;
+    if (!user.emailVerified) {
+      showToast('Verifica l’indirizzo email prima di accedere all’area Staff.');
+      return;
+    }
 
     try {
-      const token = await getIdTokenResult(user, true);
+      await getDoc(doc(db, 'segnalazioni', '__staff_access_probe__'));
       if (disposed || generation !== authGeneration) return;
-      if (token.claims.admin !== true) {
-        await signOut(auth);
-        showToast('Account non autorizzato per l’area Staff');
-        return;
-      }
 
       isAdmin = true;
       syncAdminUI();
@@ -1740,7 +1891,11 @@ export function initVibeApp() {
     } catch (error) {
       if (disposed || generation !== authGeneration) return;
       console.error('Firebase Staff authorization check failed:', error);
-      showToast('Impossibile verificare i permessi Staff');
+      showToast(
+        error.code === 'permission-denied'
+          ? 'Firestore nega l’accesso: controlla email verificata, allowlist e regole pubblicate.'
+          : 'Impossibile verificare i permessi Staff'
+      );
       try {
         await signOut(auth);
       } catch (signOutError) {
