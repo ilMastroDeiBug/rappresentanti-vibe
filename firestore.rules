@@ -4,7 +4,6 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function isVeroAdmin() {
       return request.auth != null
-        && request.auth.token.email_verified == true
         && request.auth.token.email in [
           'marsid.salia.stud@ispascalcomandini.it',
           'alessia.scarpetta.stud@ispascalcomandini.it',
@@ -155,7 +154,7 @@ service cloud.firestore {
 
     match /tickets/{ticketCode} {
       allow read: if true;
-      allow create: if request.auth != null && validPublicTicket(ticketCode);
+      allow create: if validPublicTicket(ticketCode);
       allow update: if isVeroAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && request.resource.data.status in [

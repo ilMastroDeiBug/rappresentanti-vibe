@@ -4,9 +4,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebas
 import {
   getAuth,
   onAuthStateChanged,
-  signInAnonymously,
   signInWithEmailAndPassword,
-  sendEmailVerification,
   signOut,
 } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
 import {
@@ -394,27 +392,9 @@ function staffLoginErrorMessage(error) {
     case 'auth/network-request-failed':
       return 'Connessione a Firebase non disponibile.';
     case 'permission-denied':
-      return 'Firebase ha autenticato l’account ma Firestore nega l’accesso. Verifica email, allowlist e regole pubblicate.';
+      return 'Firebase ha autenticato l’account ma Firestore nega l’accesso. Verifica allowlist e regole pubblicate.';
     default:
       return 'Accesso non riuscito. Controlla la configurazione Firebase e riprova.';
-  }
-}
-
-function anonymousAuthErrorMessage(error) {
-  switch (error?.code) {
-    case 'auth/operation-not-allowed':
-      return 'Invio non disponibile: abilita Anonymous in Firebase Authentication.';
-    case 'auth/unauthorized-domain':
-      return 'Dominio non autorizzato: aggiungilo in Authentication → Settings → Authorized domains.';
-    case 'auth/invalid-api-key':
-    case 'auth/app-not-authorized':
-      return 'Configurazione Firebase o restrizioni della Web API key non corrette.';
-    case 'auth/network-request-failed':
-      return 'Rete non raggiungibile: controlla connessione, firewall e blocchi del browser.';
-    case 'auth/too-many-requests':
-      return 'Troppi tentativi di accesso anonimo: attendi e riprova.';
-    default:
-      return `Accesso anonimo fallito (${error?.code || 'errore Firebase'}). Controlla Firebase Authentication.`;
   }
 }
 
@@ -423,7 +403,7 @@ function reportWriteErrorMessage(error) {
     case 'permission-denied':
       return 'Firestore ha rifiutato il ticket: pubblica le regole aggiornate e verifica il progetto Firebase.';
     case 'unauthenticated':
-      return 'Sessione anonima scaduta: ricarica la pagina e riprova.';
+      return 'L’invio pubblico non richiede un account: controlla le regole Firestore aggiornate.';
     case 'unavailable':
     case 'network-request-failed':
       return 'Firestore non raggiungibile: controlla connessione, firewall e blocchi del browser.';
@@ -1004,16 +984,7 @@ export function initVibeApp() {
 
           if (submitButton) submitButton.disabled = true;
           try {
-            const credential = await signInWithEmailAndPassword(auth, email, password);
-            if (!credential.user.emailVerified) {
-              await sendEmailVerification(credential.user);
-              await signOut(auth);
-              if (errorBox) {
-                errorBox.textContent = 'Account non verificato: controlla la posta e conferma l’indirizzo email.';
-                errorBox.classList.remove('is-hidden');
-              }
-              return;
-            }
+            await signInWithEmailAndPassword(auth, email, password);
             await getDoc(doc(db, 'segnalazioni', '__staff_access_probe__'));
             authDialog?.close();
             showToast('Accesso Staff effettuato');
@@ -1715,19 +1686,6 @@ export function initVibeApp() {
       errorBox?.classList.add('is-hidden');
       const submitButton = e.currentTarget.querySelector('[type="submit"]');
       if (submitButton) submitButton.disabled = true;
-      if (!auth.currentUser) {
-        try {
-          await signInAnonymously(auth);
-        } catch (error) {
-          console.error('Firebase anonymous sign-in failed:', error);
-          if (errorText) {
-            errorText.textContent = anonymousAuthErrorMessage(error);
-            errorBox?.classList.remove('is-hidden');
-          }
-          if (submitButton) submitButton.disabled = false;
-          return;
-        }
-      }
       try {
         const codeBytes = crypto.getRandomValues(new Uint8Array(8));
         const codeSuffix = Array.from(codeBytes, (byte) => byte.toString(16).padStart(2, '0'))
@@ -1848,10 +1806,6 @@ export function initVibeApp() {
     if (disposed) return;
     if (!user) return;
     if (user.isAnonymous) return;
-    if (!user.emailVerified) {
-      showToast('Verifica l’indirizzo email prima di accedere all’area Staff.');
-      return;
-    }
 
     try {
       await getDoc(doc(db, 'segnalazioni', '__staff_access_probe__'));
