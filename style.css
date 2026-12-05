@@ -290,8 +290,7 @@
 
 .rail-footer-actions {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.5rem;
+  grid-template-columns: 1fr;
 }
 
 /* Mobile Top App Bar */
