@@ -1045,12 +1045,14 @@
 }
 
 .member-avatar {
-  width: 56px;
-  height: 56px;
+  position: relative;
+  width: 100px;
+  height: 100px;
+  overflow: hidden;
   border-radius: 14px;
   background: linear-gradient(140deg, #292929 0%, #000000 100%);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-top-color: var(--accent-neon-glow);
+  border: 1px solid var(--accent-neon);
+  transition: box-shadow 220ms var(--ease);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1059,6 +1061,40 @@
   font-weight: 700;
   color: #FFFFFF;
   flex-shrink: 0;
+}
+
+.member-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: transform 280ms var(--ease);
+}
+
+.member-avatar img.is-loaded {
+  opacity: 1;
+}
+
+@media (max-width: 719px) {
+  .member-avatar {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .member-card:hover .member-avatar {
+    box-shadow: 0 0 12px rgba(212, 255, 0, 0.24);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .member-card:hover .member-avatar img {
+    transform: scale(1.05);
+  }
 }
 
 .member-meta h3 {

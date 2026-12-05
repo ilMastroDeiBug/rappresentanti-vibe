@@ -52,6 +52,7 @@ const REPRESENTATIVES = [
     role: "Rappresentante d'Istituto",
     plesso: 'ITT Pascal',
     initial: 'NC',
+    photo: './assets/immaginiRappre/nick-caminati.jpeg',
     handle: '@nickcaminati',
     url: 'https://www.instagram.com/nickcaminati/',
   },
@@ -60,6 +61,7 @@ const REPRESENTATIVES = [
     name: 'Noemi Giorgetti',
     role: "Rappresentante d'Istituto",
     initial: 'NG',
+    photo: './assets/immaginiRappre/noemi-giorgetti.jpeg',
     handle: '@noemi.giorgettii',
     url: 'https://www.instagram.com/noemi.giorgettii/',
   },
@@ -69,6 +71,7 @@ const REPRESENTATIVES = [
     role: "Rappresentante d'Istituto",
     plesso: 'Liceo Comandini',
     initial: 'AS',
+    photo: './assets/immaginiRappre/alessia-scarpetta.jpeg',
     handle: '@alessiascarpetta_',
     url: 'https://www.instagram.com/alessiascarpetta_/',
   },
@@ -77,6 +80,7 @@ const REPRESENTATIVES = [
     name: 'Noemi Sordano',
     role: "Rappresentante d'Istituto",
     initial: 'NS',
+    photo: './assets/immaginiRappre/noemi-sordano.jpeg',
     handle: '@noemi.sordano',
     url: 'https://www.instagram.com/noemi.sordano/',
   },
@@ -636,7 +640,10 @@ export function initVibeApp() {
         (c) => `
       <article class="member-card" data-reveal>
         <div class="member-card__top">
-          <div class="member-avatar">${escapeHtml(c.initial)}</div>
+          <div class="member-avatar" aria-hidden="true">
+            ${escapeHtml(c.initial)}
+            <img data-photo="${escapeHtml(c.photo)}" alt="">
+          </div>
           <div class="member-meta">
             <h3>${escapeHtml(c.name)}</h3>
             <div class="member-role">${escapeHtml(c.role)}</div>
@@ -653,6 +660,11 @@ export function initVibeApp() {
     `
       )
       .join('');
+    grid.querySelectorAll('.member-avatar img').forEach((photo) => {
+      photo.addEventListener('load', () => photo.classList.add('is-loaded'), { once: true });
+      photo.addEventListener('error', () => photo.remove(), { once: true });
+      photo.src = photo.dataset.photo;
+    });
     observeReveals(grid);
   }
 
