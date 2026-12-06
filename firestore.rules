@@ -4,6 +4,10 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function isVeroAdmin() {
       return request.auth != null
+        && (
+          request.auth.token.firebase.sign_in_provider == 'password'
+          || request.auth.token.email_verified == true
+        )
         && request.auth.token.email in [
           'marsid.salia.stud@ispascalcomandini.it',
           'alessia.scarpetta.stud@ispascalcomandini.it',
@@ -20,93 +24,85 @@ service cloud.firestore {
       );
     }
 
-    function validEvent() {
+    function isSafeSingleLine(value, minLen, maxLen) {
+      return value is string
+        && value.size() >= minLen
+        && value.size() <= maxLen
+        && (minLen == 0 || value.matches('(?s).*\\S.*'))
+        && !value.matches('(?s).*[<>\\r\\n\\t].*')
+        && !hasOffensiveLanguage(value);
+    }
+
+    function isSafeMultiLine(value, minLen, maxLen) {
+      return value is string
+        && value.size() >= minLen
+        && value.size() <= maxLen
+        && value.matches('(?s).*\\S.*')
+        && !value.matches('(?s).*[<>].*')
+        && !hasOffensiveLanguage(value);
+    }
+
+    function validEvent(isUpdate) {
       return request.resource.data.keys().hasAll([
           'titolo', 'data', 'categoria', 'orario', 'descrizione', 'creatoIl'
         ])
         && request.resource.data.keys().hasOnly([
           'titolo', 'data', 'categoria', 'orario', 'descrizione', 'creatoIl'
         ])
-        && request.resource.data.titolo is string
-        && request.resource.data.titolo.size() > 0
-        && request.resource.data.titolo.size() <= 120
-        && !request.resource.data.titolo.matches('.*[<>].*')
-        && !hasOffensiveLanguage(request.resource.data.titolo)
+        && isSafeSingleLine(request.resource.data.titolo, 3, 120)
         && request.resource.data.data is string
-        && request.resource.data.data.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.data.matches('^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
         && request.resource.data.categoria in [
           'festa', 'assemblea', 'torneo', 'incontro', 'elezioni'
         ]
-        && request.resource.data.orario is string
-        && request.resource.data.orario.size() <= 160
-        && !request.resource.data.orario.matches('.*[<>].*')
-        && !hasOffensiveLanguage(request.resource.data.orario)
-        && request.resource.data.descrizione is string
-        && request.resource.data.descrizione.size() <= 1500
-        && !request.resource.data.descrizione.matches('.*[<>].*')
-        && !hasOffensiveLanguage(request.resource.data.descrizione)
+        && isSafeSingleLine(request.resource.data.orario, 0, 160)
+        && isSafeMultiLine(request.resource.data.descrizione, 1, 1500)
         && (
-          request.resource.data.creatoIl == request.time
-          || (
-            request.resource.data.creatoIl is string
-            && request.resource.data.creatoIl.size() <= 40
-          )
+          (!isUpdate && request.resource.data.creatoIl == request.time)
+          || (isUpdate && request.resource.data.creatoIl == resource.data.creatoIl)
         );
     }
 
-    function validReport() {
-      return request.resource.data.keys().hasAll([
-          'nome', 'classe', 'problema', 'dataInvio'
+    function validReport(segnalazioneId) {
+      let ticketPath = /databases/$(database)/documents/tickets/$(request.resource.data.codice);
+      return segnalazioneId.matches('^[A-Za-z0-9]{20}$')
+        && request.resource.data.keys().hasAll([
+          'nome', 'classe', 'problema', 'dataInvio',
+          'plesso', 'categoria', 'anonima', 'codice'
         ])
         && request.resource.data.keys().hasOnly([
           'nome', 'classe', 'problema', 'dataInvio',
           'plesso', 'categoria', 'anonima', 'codice'
         ])
-        && request.resource.data.nome is string
-        && request.resource.data.nome.size() <= 80
-        && !request.resource.data.nome.matches('.*[<>].*')
-        && !hasOffensiveLanguage(request.resource.data.nome)
-        && request.resource.data.classe is string
-        && request.resource.data.classe.size() <= 10
-        && !request.resource.data.classe.matches('.*[<>].*')
-        && !hasOffensiveLanguage(request.resource.data.classe)
-        && request.resource.data.problema is string
-        && request.resource.data.problema.size() <= 4000
-        && !request.resource.data.problema.matches('.*[<>].*')
-        && !hasOffensiveLanguage(request.resource.data.problema)
+        && isSafeSingleLine(request.resource.data.nome, 0, 80)
+        && isSafeSingleLine(request.resource.data.classe, 0, 10)
+        && isSafeMultiLine(request.resource.data.problema, 8, 4000)
+        && request.resource.data.dataInvio == request.time
+        && request.resource.data.plesso in [
+          'ITT Pascal', 'Liceo Comandini', 'Entrambi i plessi'
+        ]
+        && request.resource.data.categoria in [
+          'Strutture & Aule', 'Proposta & Eventi',
+          'Didattica & Spazi', 'Trasporti & Altro'
+        ]
+        && request.resource.data.anonima is bool
         && (
-          !('plesso' in request.resource.data)
-          || request.resource.data.plesso in [
-            'ITT Pascal', 'Liceo Comandini', 'Entrambi i plessi'
-          ]
+          (request.resource.data.anonima == true
+            && request.resource.data.nome == ''
+            && request.resource.data.classe == '')
+          || (request.resource.data.anonima == false
+            && request.resource.data.nome.size() >= 2
+            && request.resource.data.classe.size() >= 2)
         )
-        && (
-          !('categoria' in request.resource.data)
-          || request.resource.data.categoria in [
-            'Strutture & Aule', 'Proposta & Eventi',
-            'Didattica & Spazi', 'Trasporti & Altro'
-          ]
-        )
-        && (
-          !('anonima' in request.resource.data)
-          || (
-            request.resource.data.anonima is bool
-            && (
-              (request.resource.data.anonima == true
-                && request.resource.data.nome == ''
-                && request.resource.data.classe == '')
-              || (request.resource.data.anonima == false
-                && request.resource.data.nome.size() > 0)
-            )
-          )
-        )
-        && (
-          !('codice' in request.resource.data)
-          || (
-            request.resource.data.codice is string
-            && request.resource.data.codice.matches('^VIBE-[A-F0-9]{16}$')
-          )
-        );
+        && request.resource.data.codice is string
+        && request.resource.data.codice.matches('^VIBE-[A-F0-9]{16}$')
+        && existsAfter(ticketPath)
+        && getAfter(ticketPath).data.reportId == segnalazioneId
+        && getAfter(ticketPath).data.code == request.resource.data.codice
+        && getAfter(ticketPath).data.plesso == request.resource.data.plesso
+        && getAfter(ticketPath).data.type == request.resource.data.categoria
+        && getAfter(ticketPath).data.author
+          == (request.resource.data.anonima ? 'Segnalazione Anonima' : 'Segnalazione Firmata');
     }
 
     function validPublicTicket(ticketCode) {
@@ -143,12 +139,13 @@ service cloud.firestore {
 
     match /eventi/{eventoId} {
       allow read: if true;
-      allow create, update: if isVeroAdmin() && validEvent();
+      allow create: if isVeroAdmin() && validEvent(false);
+      allow update: if isVeroAdmin() && validEvent(true);
       allow delete: if isVeroAdmin();
     }
 
     match /segnalazioni/{segnalazioneId} {
-      allow create: if validReport();
+      allow create: if validReport(segnalazioneId);
       allow read, update, delete: if isVeroAdmin();
     }
 

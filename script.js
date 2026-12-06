@@ -898,9 +898,13 @@ export function initVibeApp() {
           if (submitButton) submitButton.disabled = true;
           let phase = 'auth';
           try {
-            await signInWithEmailAndPassword(auth, email, password);
+            const credential = await signInWithEmailAndPassword(auth, email, password);
+            await credential.user.getIdToken(true);
             phase = 'firestore';
             await getDoc(doc(db, 'segnalazioni', 'staff-auth-probe-v1'));
+            isAdmin = true;
+            staffConsoleOpen = true;
+            syncAdminUI();
             authDialog?.close();
             showToast('Accesso Staff effettuato');
           } catch (error) {
@@ -1739,13 +1743,16 @@ export function initVibeApp() {
     stopPrivateReports = null;
     privateReports = [];
     isAdmin = false;
-    staffConsoleOpen = false;
+    if (!user || user.isAnonymous) {
+      staffConsoleOpen = false;
+      syncAdminUI();
+      return;
+    }
     syncAdminUI();
     if (disposed) return;
-    if (!user) return;
-    if (user.isAnonymous) return;
 
     try {
+      await user.getIdToken();
       await getDoc(doc(db, 'segnalazioni', 'staff-auth-probe-v1'));
       if (disposed || generation !== authGeneration) return;
 
