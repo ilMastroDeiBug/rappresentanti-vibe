@@ -1626,7 +1626,8 @@ export function initVibeApp() {
       }
 
       errorBox?.classList.add('is-hidden');
-      const submitButton = e.currentTarget.querySelector('[type="submit"]');
+      const form = e.currentTarget;
+      const submitButton = form?.querySelector('[type="submit"]');
       if (submitButton) submitButton.disabled = true;
       try {
         const codeBytes = crypto.getRandomValues(new Uint8Array(8));
@@ -1663,7 +1664,7 @@ export function initVibeApp() {
 
         if (ticketCodeEl) ticketCodeEl.textContent = `#${code}`;
         successBox?.classList.remove('is-hidden');
-        e.currentTarget.reset();
+        form?.reset();
         if (wordCounter) wordCounter.textContent = '0 / 500 parole';
         if (wordBar) wordBar.style.width = '0%';
         showToast(`Ticket #${code} registrato`);
