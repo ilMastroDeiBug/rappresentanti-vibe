@@ -70,6 +70,15 @@
         <span>BadgeCover e Merch</span>
       </button>
 
+      <button type="button" class="rail-nav__btn" data-nav="uniklas">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+          <line x1="10" y1="18" x2="14" y2="18"></line>
+        </svg>
+        <span>App UniKlas</span>
+        <span class="rail-badge rail-badge--neon">GEN</span>
+      </button>
+
       <button type="button" class="rail-nav__btn" data-nav="segnala">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
@@ -289,6 +298,36 @@
             </div>
             <div style="font-size: 0.84rem; font-weight: 700; color: var(--accent-line)">
               Apri le vetrine →
+            </div>
+          </article>
+
+          <!-- App UniKlas Teaser -->
+          <article class="panel-featured bento-tile bento-tile--click bento-span-12 uniklas-home-teaser" data-reveal data-nav="uniklas" role="button" tabindex="0">
+            <div class="uniklas-home-teaser__copy">
+              <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem">
+                <span class="kicker" style="color: #FFFFFF">
+                  <span class="dot-live"></span>
+                  App Ufficiale Studenti
+                </span>
+                <span class="pill-tag pill-tag--neon">METÀ GENNAIO</span>
+              </div>
+              <div>
+                <h3 style="font-size: clamp(1.35rem, 2.5vw, 1.75rem); color: #FFFFFF; margin-bottom: 0.35rem">
+                  UniKlas · La scuola <span class="serif-accent">in tasca</span>
+                </h3>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); max-width: 58ch">
+                  Variazioni orarie, circolari, registro voti, appunti PDF su Pascal Drive e mercatino libri tra studenti di ITT Pascal e IPSIA Comandini. Rilascio previsto verso metà gennaio.
+                </p>
+              </div>
+              <div style="font-size: 0.84rem; font-weight: 700; color: var(--accent-neon)">
+                Scopri l’app e le schermate →
+              </div>
+            </div>
+            <div class="uniklas-home-teaser__phone" aria-hidden="true">
+              <div class="uniklas-mini-phone">
+                <div class="uniklas-mini-phone__island"></div>
+                <img src="./assets/uniklas/screen_home.webp" alt="" loading="lazy" />
+              </div>
             </div>
           </article>
         </div>
@@ -531,6 +570,450 @@
         </section>
       </section>
 
+      <!-- ==================== VIEW 4B: APP UNIKLAS ==================== -->
+      <section id="view-uniklas" class="page-view" aria-labelledby="uniklas-title">
+        <!-- Hero Editoriale UniKlas -->
+        <div class="uniklas-hero" data-reveal>
+          <div class="uniklas-hero__copy">
+            <div class="uniklas-brand-row">
+              <img src="./assets/uniklas/uniklas_cap.png" alt="Logo UniKlas" class="uniklas-cap-icon" width="44" height="44" />
+              <div class="hero-badge-row" style="margin-bottom: 0">
+                <span class="pill-tag pill-tag--neon">
+                  <span class="dot-live dot-live--dark"></span>
+                  Rilascio · Metà Gennaio
+                </span>
+                <span class="pill-tag pill-tag--slate">ITT Pascal · IPSIA Comandini</span>
+              </div>
+            </div>
+
+            <h1 id="uniklas-title" class="hero-headline">
+              Uni<span class="text-neon">Klas</span>,<br />
+              la scuola <span class="serif-accent">in tasca.</span>
+            </h1>
+
+            <p class="hero-sub">
+              Un progetto studentesco <strong>100% gratuito e no-profit</strong> che riunisce variazioni orarie, circolari ufficiali, simulatore voti, appunti condivisi e mercatino libri in un’unica app veloce per Web, iOS e Android.
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-neon" href="#uniklas-screens">
+                <span>Esplora le schermate</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <path d="M12 5v14"></path>
+                  <path d="m19 12-7 7-7-7"></path>
+                </svg>
+              </a>
+              <button type="button" class="btn btn-outline" data-suggest-idea="true">
+                <span>Proponi una funzione</span>
+              </button>
+            </div>
+
+            <div class="hero-metrics-bar">
+              <div>
+                <div class="hero-metric__val text-neon">Metà Gennaio</div>
+                <div class="hero-metric__lbl">Rilascio ufficiale</div>
+              </div>
+              <div>
+                <div class="hero-metric__val">100%</div>
+                <div class="hero-metric__lbl">Gratuita &amp; No-Profit</div>
+              </div>
+              <div>
+                <div class="hero-metric__val">Web · iOS · Android</div>
+                <div class="hero-metric__lbl">Multipiattaforma</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="uniklas-hero__stage">
+            <div class="uniklas-phone-stage">
+              <button
+                type="button"
+                class="uniklas-phone-btn"
+                data-uniklas-screen="0"
+                aria-label="Ingrandisci schermata Home e Variazioni di UniKlas"
+                aria-haspopup="dialog"
+              >
+                <div class="uniklas-phone uniklas-phone--tilt-right">
+                  <div class="uniklas-phone__island"></div>
+                  <div class="uniklas-phone__screen">
+                    <img src="./assets/uniklas/screen_home.webp" alt="Schermata Home e Variazioni di UniKlas" />
+                  </div>
+                </div>
+                <span class="uniklas-phone__zoom">Ingrandisci ↗</span>
+              </button>
+
+              <div class="uniklas-float-chip uniklas-float-chip--bottom-left">
+                <span class="dot-live"></span>
+                <div>
+                  <div class="uniklas-float-chip__title">Variazioni live</div>
+                  <div class="uniklas-float-chip__sub">Notifica push alle 07:00</div>
+                </div>
+              </div>
+
+              <div class="uniklas-float-chip uniklas-float-chip--top-right">
+                <span class="dot-live"></span>
+                <div>
+                  <div class="uniklas-float-chip__title">Zero pubblicità</div>
+                  <div class="uniklas-float-chip__sub">Tutela privacy 14+</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sezione Schermate dell'App -->
+        <div id="uniklas-screens" class="uniklas-screens-section">
+          <div class="page-header page-header--row" data-reveal>
+            <div>
+              <span class="kicker">Anteprima Schermate Reali</span>
+              <h2>Dentro <span class="serif-accent">UniKlas.</span></h2>
+              <p>Tocca qualsiasi telefono per aprire la schermata ingrandita e scorrere tutte le viste dell’app.</p>
+            </div>
+            <span class="pill-tag pill-tag--outline">7 SCHERMATE LIVE</span>
+          </div>
+
+          <!-- Blocco 1: Dashboard Quotidiana -->
+          <article class="panel uniklas-showcase-block" data-reveal>
+            <div class="uniklas-showcase__copy">
+              <span class="kicker">01 · Ogni mattina in 2 secondi</span>
+              <h3>Orari, variazioni e <span class="text-neon">circolari</span>.</h3>
+              <p class="uniklas-showcase__lead">
+                Appena apri l’app vedi subito la giornata della tua classe senza dover scaricare e sfogliare PDF a mano.
+              </p>
+
+              <ul class="uniklas-feature-list">
+                <li class="uniklas-feature-item">
+                  <span class="uniklas-feature-badge">01</span>
+                  <div>
+                    <strong>Variazioni Oggi &amp; Domani</strong>
+                    <p>Filtrate sulla tua classe con cambio aula, sostituzioni, entrate posticipate e uscite anticipate.</p>
+                  </div>
+                </li>
+                <li class="uniklas-feature-item">
+                  <span class="uniklas-feature-badge">02</span>
+                  <div>
+                    <strong>Avvisi Push Mattutini</strong>
+                    <p>Notifica diretta sul dispositivo appena viene pubblicata una variazione per la tua classe.</p>
+                  </div>
+                </li>
+                <li class="uniklas-feature-item">
+                  <span class="uniklas-feature-badge">03</span>
+                  <div>
+                    <strong>Circolari &amp; News Ufficiali</strong>
+                    <p>Sempre sincronizzate dal portale dell’istituto con link diretto al documento ufficiale.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="uniklas-showcase__phones">
+              <div class="uniklas-phone-slot">
+                <button
+                  type="button"
+                  class="uniklas-phone-btn"
+                  data-uniklas-screen="0"
+                  aria-label="Ingrandisci schermata Home e Variazioni"
+                  aria-haspopup="dialog"
+                >
+                  <div class="uniklas-phone uniklas-phone--tilt-left">
+                    <div class="uniklas-phone__island"></div>
+                    <div class="uniklas-phone__screen">
+                      <img src="./assets/uniklas/screen_home.webp" alt="UniKlas Home, variazioni e circolari" loading="lazy" />
+                    </div>
+                  </div>
+                  <span class="uniklas-phone__zoom">Ingrandisci ↗</span>
+                </button>
+                <span class="uniklas-phone-caption">Home · Variazioni &amp; Circolari</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Blocco 2: Registro Voti & Pascal Drive -->
+          <article class="panel uniklas-showcase-block uniklas-showcase-block--reverse" data-reveal>
+            <div class="uniklas-showcase__copy">
+              <span class="kicker">02 · Studio &amp; Condivisione</span>
+              <h3>Registro voti &amp; <span class="text-neon">Pascal Drive</span>.</h3>
+              <p class="uniklas-showcase__lead">
+                Due strumenti pensati per organizzare lo studio quotidiano senza attriti né fogli sparsi nelle chat.
+              </p>
+
+              <ul class="uniklas-feature-list">
+                <li class="uniklas-feature-item">
+                  <span class="uniklas-feature-badge">Ø</span>
+                  <div>
+                    <strong>Simulatore Media “What-If”</strong>
+                    <p>Simula i prossimi voti prima della verifica e controlla la media per materia in locale sul dispositivo.</p>
+                  </div>
+                </li>
+                <li class="uniklas-feature-item">
+                  <span class="uniklas-feature-badge">PDF</span>
+                  <div>
+                    <strong>Pascal Drive · Appunti Gratis</strong>
+                    <p>Appunti PDF e foto organizzati per anno e materia, caricati e condivisi gratuitamente tra studenti.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="uniklas-showcase__phones">
+              <div class="uniklas-dual-phones">
+                <div class="uniklas-phone-slot uniklas-dual-slot--a">
+                  <button
+                    type="button"
+                    class="uniklas-phone-btn"
+                    data-uniklas-screen="1"
+                    aria-label="Ingrandisci schermata Registro Voti e What-If"
+                    aria-haspopup="dialog"
+                  >
+                    <div class="uniklas-phone uniklas-phone--compact">
+                      <div class="uniklas-phone__island"></div>
+                      <div class="uniklas-phone__screen">
+                        <img src="./assets/uniklas/screen_gradebook.webp" alt="Schermata Registro Voti e Simulatore What-If" loading="lazy" />
+                      </div>
+                    </div>
+                    <span class="uniklas-phone__zoom">Ingrandisci ↗</span>
+                  </button>
+                  <span class="uniklas-phone-caption">Registro &amp; What-If</span>
+                </div>
+
+                <div class="uniklas-phone-slot uniklas-dual-slot--b">
+                  <button
+                    type="button"
+                    class="uniklas-phone-btn"
+                    data-uniklas-screen="2"
+                    aria-label="Ingrandisci schermata Pascal Drive PDF"
+                    aria-haspopup="dialog"
+                  >
+                    <div class="uniklas-phone uniklas-phone--compact">
+                      <div class="uniklas-phone__island"></div>
+                      <div class="uniklas-phone__screen">
+                        <img src="./assets/uniklas/screen_drive.webp" alt="Schermata Pascal Drive appunti PDF" loading="lazy" />
+                      </div>
+                    </div>
+                    <span class="uniklas-phone__zoom">Ingrandisci ↗</span>
+                  </button>
+                  <span class="uniklas-phone-caption">Pascal Drive PDF</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Blocco 3: KlasMarket & Community -->
+          <article class="panel uniklas-showcase-block" data-reveal>
+            <div class="uniklas-showcase__copy">
+              <span class="kicker">03 · Tra studenti veri</span>
+              <h3>KlasMarket &amp; <span class="text-neon">Community</span>.</h3>
+              <p class="uniklas-showcase__lead">
+                Uno spazio scolastico chiuso e riconoscibile per scambiarsi libri usati e restare connessi con compagni e rappresentanti.
+              </p>
+
+              <ul class="uniklas-feature-list">
+                <li class="uniklas-feature-item">
+                  <span class="uniklas-feature-badge">⇄</span>
+                  <div>
+                    <strong>Mercatino Libri &amp; Tech</strong>
+                    <p>Vendi e compra testi scolastici o calcolatrici tra compagni dello stesso istituto, consegna a mano a scuola senza commissioni.</p>
+                  </div>
+                </li>
+                <li class="uniklas-feature-item">
+                  <span class="uniklas-feature-badge">✓</span>
+                  <div>
+                    <strong>Rete Studenti Verificati</strong>
+                    <p>Badge verificato con email istituzionale, follower in comune e profili privati impostabili con un tocco.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="uniklas-showcase__phones">
+              <div class="uniklas-dual-phones">
+                <div class="uniklas-phone-slot uniklas-dual-slot--a">
+                  <button
+                    type="button"
+                    class="uniklas-phone-btn"
+                    data-uniklas-screen="3"
+                    aria-label="Ingrandisci schermata KlasMarket"
+                    aria-haspopup="dialog"
+                  >
+                    <div class="uniklas-phone uniklas-phone--compact">
+                      <div class="uniklas-phone__island"></div>
+                      <div class="uniklas-phone__screen">
+                        <img src="./assets/uniklas/screen_bazar.webp" alt="Schermata KlasMarket mercatino libri scolastici" loading="lazy" />
+                      </div>
+                    </div>
+                    <span class="uniklas-phone__zoom">Ingrandisci ↗</span>
+                  </button>
+                  <span class="uniklas-phone-caption">KlasMarket Scolastico</span>
+                </div>
+
+                <div class="uniklas-phone-slot uniklas-dual-slot--b">
+                  <button
+                    type="button"
+                    class="uniklas-phone-btn"
+                    data-uniklas-screen="4"
+                    aria-label="Ingrandisci schermata Cerca Compagni e Community"
+                    aria-haspopup="dialog"
+                  >
+                    <div class="uniklas-phone uniklas-phone--compact">
+                      <div class="uniklas-phone__island"></div>
+                      <div class="uniklas-phone__screen">
+                        <img src="./assets/uniklas/screen_search.webp" alt="Schermata Community e ricerca compagni" loading="lazy" />
+                      </div>
+                    </div>
+                    <span class="uniklas-phone__zoom">Ingrandisci ↗</span>
+                  </button>
+                  <span class="uniklas-phone-caption">Rete Studenti</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Blocco 4: Profilo & Sicurezza -->
+          <article class="panel uniklas-showcase-block uniklas-showcase-block--reverse" data-reveal>
+            <div class="uniklas-showcase__copy">
+              <span class="kicker">04 · Tutela &amp; Privacy</span>
+              <h3>Sicura per <span class="text-neon">davvero</span>.</h3>
+              <p class="uniklas-showcase__lead">
+                Architettura pensata attorno alla privacy degli studenti: zero pubblicità, zero tracciamento commerciale e credenziali sotto il tuo controllo.
+              </p>
+
+              <ul class="uniklas-feature-list">
+                <li class="uniklas-feature-item">
+                  <span class="uniklas-feature-badge">🔒</span>
+                  <div>
+                    <strong>Credenziali Solo sul Tuo Telefono</strong>
+                    <p>Le credenziali ClasseViva restano cifrate sul dispositivo e non vengono salvate sui server UniKlas.</p>
+                  </div>
+                </li>
+                <li class="uniklas-feature-item">
+                  <span class="uniklas-feature-badge">14+</span>
+                  <div>
+                    <strong>Consenso Trasparente &amp; Tutela Minori</strong>
+                    <p>Accesso riservato 14+, moderazione anti-abusi, blocchi immediati e cancellazione account in un tocco.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="uniklas-showcase__phones">
+              <div class="uniklas-dual-phones">
+                <div class="uniklas-phone-slot uniklas-dual-slot--a">
+                  <button
+                    type="button"
+                    class="uniklas-phone-btn"
+                    data-uniklas-screen="5"
+                    aria-label="Ingrandisci schermata Profilo Studente"
+                    aria-haspopup="dialog"
+                  >
+                    <div class="uniklas-phone uniklas-phone--compact">
+                      <div class="uniklas-phone__island"></div>
+                      <div class="uniklas-phone__screen">
+                        <img src="./assets/uniklas/screen_profile.webp" alt="Schermata Profilo Studente su UniKlas" loading="lazy" />
+                      </div>
+                    </div>
+                    <span class="uniklas-phone__zoom">Ingrandisci ↗</span>
+                  </button>
+                  <span class="uniklas-phone-caption">Profilo &amp; Badge</span>
+                </div>
+
+                <div class="uniklas-phone-slot uniklas-dual-slot--b">
+                  <button
+                    type="button"
+                    class="uniklas-phone-btn"
+                    data-uniklas-screen="6"
+                    aria-label="Ingrandisci schermata Accesso Sicuro 14+"
+                    aria-haspopup="dialog"
+                  >
+                    <div class="uniklas-phone uniklas-phone--compact">
+                      <div class="uniklas-phone__island"></div>
+                      <div class="uniklas-phone__screen">
+                        <img src="./assets/uniklas/screen_login.webp" alt="Schermata Accesso Sicuro 14+ su UniKlas" loading="lazy" />
+                      </div>
+                    </div>
+                    <span class="uniklas-phone__zoom">Ingrandisci ↗</span>
+                  </button>
+                  <span class="uniklas-phone-caption">Accesso Sicuro 14+</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Sezione Roadmap verso Metà Gennaio -->
+        <section id="uniklas-roadmap" class="uniklas-roadmap-section" aria-labelledby="uniklas-roadmap-title">
+          <div class="page-header" data-reveal>
+            <span class="kicker">Roadmap di Lancio</span>
+            <h2 id="uniklas-roadmap-title">Rilascio previsto verso <span class="text-neon">metà gennaio.</span></h2>
+            <p>Ultime settimane di rifinitura insieme ai rappresentanti d’Istituto prima dell’apertura ufficiale a tutte le classi.</p>
+          </div>
+
+          <div class="uniklas-roadmap-grid">
+            <article class="panel uniklas-roadmap-card" data-reveal>
+              <span class="pill-tag pill-tag--outline">01 · DICEMBRE</span>
+              <h3>Raccolta idee &amp; feedback</h3>
+              <p>Confronto con studenti e rappresentanti per perfezionare funzioni, orari e sezioni dell’app prima dell’apertura.</p>
+            </article>
+
+            <article class="panel uniklas-roadmap-card" data-reveal>
+              <span class="pill-tag pill-tag--outline">02 · FINE DICEMBRE / INIZIO GENNAIO</span>
+              <h3>Test pilota riservato</h3>
+              <p>Verifica sul campo di notifiche mattutine, prestazioni, stabilità server e compatibilità tra iOS, Android e PWA.</p>
+            </article>
+
+            <article class="panel uniklas-roadmap-card uniklas-roadmap-card--highlight" data-reveal>
+              <span class="pill-tag pill-tag--neon">03 · METÀ GENNAIO</span>
+              <h3>Lancio ufficiale d’Istituto</h3>
+              <p>Apertura pubblica di UniKlas per tutte le classi dell’ITT Blaise Pascal e dell’IPSIA Comandini.</p>
+            </article>
+          </div>
+
+          <div class="panel-paper uniklas-cta-banner" data-reveal>
+            <div>
+              <span class="kicker kicker--dark">UniKlas × Rappresentanti VIBE</span>
+              <h3 style="font-size: 1.45rem; color: var(--ink-dark); margin-top: 0.25rem">
+                Hai un’idea da aggiungere prima del lancio di metà gennaio?
+              </h3>
+              <p style="font-size: 0.92rem; color: var(--ink-dark-muted); max-width: 56ch; margin-top: 0.25rem">
+                Scrivici dallo sportello VIBE selezionando “Nuova Idea / Evento”: leggiamo tutte le proposte in vista del rilascio.
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary btn-neon" data-suggest-idea="true">
+              <span>Proponi un’idea →</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Lightbox Schermate Smartphone -->
+        <dialog class="badge-lightbox uniklas-lightbox panel" id="uniklas-lightbox-dialog" aria-labelledby="uniklas-lb-title">
+          <div class="uniklas-lightbox__head">
+            <div>
+              <span class="pill-tag pill-tag--neon" id="uniklas-lb-counter">1 / 7</span>
+              <h3 id="uniklas-lb-title" style="margin-top: 0.4rem">Home · Variazioni &amp; Circolari</h3>
+            </div>
+            <form method="dialog">
+              <button class="btn btn-outline btn-sm" autofocus>Chiudi</button>
+            </form>
+          </div>
+
+          <div class="uniklas-lightbox__body">
+            <div class="uniklas-phone uniklas-phone--lightbox">
+              <div class="uniklas-phone__island"></div>
+              <div class="uniklas-phone__screen">
+                <img id="uniklas-lb-img" src="./assets/uniklas/screen_home.webp" alt="Anteprima schermata UniKlas" />
+              </div>
+            </div>
+            <div class="uniklas-lightbox__info">
+              <span class="kicker" id="uniklas-lb-tag">Dashboard Quotidiana</span>
+              <p id="uniklas-lb-desc"></p>
+              <div class="uniklas-lightbox__nav">
+                <button type="button" class="btn btn-outline btn-sm" id="uniklas-lb-prev">← Precedente</button>
+                <button type="button" class="btn btn-primary btn-neon btn-sm" id="uniklas-lb-next">Successiva →</button>
+              </div>
+            </div>
+          </div>
+        </dialog>
+      </section>
+
       <!-- ==================== VIEW 5: SEGNALAZIONI ==================== -->
       <section id="view-segnala" class="page-view" aria-labelledby="segnala-title">
         <div class="page-header">
@@ -677,6 +1160,13 @@
         <line x1="12" y1="22.08" x2="12" y2="12"></line>
       </svg>
       <span>Vetrine</span>
+    </button>
+    <button type="button" class="mobile-tab__btn" data-nav="uniklas">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+        <line x1="10" y1="18" x2="14" y2="18"></line>
+      </svg>
+      <span>UniKlas</span>
     </button>
     <button type="button" class="mobile-tab__btn" data-nav="segnala">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

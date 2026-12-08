@@ -464,7 +464,7 @@ export function initVibeApp() {
 
   // ==================== NAVIGATION ====================
   function navigateTo(viewName, updateHash = true) {
-    const validViews = ['home', 'proposte', 'eventi', 'badge', 'segnala'];
+    const validViews = ['home', 'proposte', 'eventi', 'badge', 'uniklas', 'segnala'];
     const target = validViews.includes(viewName) ? viewName : 'home';
 
     validViews.forEach((v) => {
@@ -1266,6 +1266,124 @@ export function initVibeApp() {
   const badgeGallery = $('badge-gallery-dialog');
   $('badge-gallery-open')?.addEventListener('click', () => badgeGallery.showModal(), { signal });
 
+  const UNIKLAS_SCREENS = [
+    {
+      src: './assets/uniklas/screen_home.webp',
+      tag: '01 · Dashboard Quotidiana',
+      title: 'Home · Variazioni & Circolari',
+      desc: 'Tutte le variazioni orarie della tua classe per oggi e domani con cambio aula, sostituzioni e ultime circolari ufficiali dal sito dell’istituto.',
+    },
+    {
+      src: './assets/uniklas/screen_gradebook.webp',
+      tag: '02 · Studio & Simulazione',
+      title: 'Registro Voti & Simulatore What-If',
+      desc: 'Calcola la media per materia e simula l’impatto dei prossimi voti prima della verifica. Tutti i dati del registro restano salvati e cifrati solo sul tuo dispositivo.',
+    },
+    {
+      src: './assets/uniklas/screen_drive.webp',
+      tag: '02 · Studio & Condivisione',
+      title: 'Pascal Drive · Appunti PDF',
+      desc: 'Archivio collaborativo di appunti PDF e foto organizzati per anno scolastico e materia, scaricabili gratuitamente tra studenti.',
+    },
+    {
+      src: './assets/uniklas/screen_bazar.webp',
+      tag: '03 · Comunità Scolastica',
+      title: 'KlasMarket Scolastico',
+      desc: 'Mercatino interno per comprare e vendere libri di testo usati e calcolatrici tra compagni di ITT Pascal e IPSIA Comandini senza spedizioni né commissioni.',
+    },
+    {
+      src: './assets/uniklas/screen_search.webp',
+      tag: '03 · Comunità Scolastica',
+      title: 'Community & Rete Studenti',
+      desc: 'Cerca compagni d’istituto, scopri i follower in comune della tua scuola e segui i profili verificati e i rappresentanti.',
+    },
+    {
+      src: './assets/uniklas/screen_profile.webp',
+      tag: '04 · Identità & Tutela',
+      title: 'Profilo Studente & Badge Verificato',
+      desc: 'Profilo personalizzabile pubblico o privato con badge Studente Verificato per chi accede con email istituzionale e gestione immediata delle preferenze.',
+    },
+    {
+      src: './assets/uniklas/screen_login.webp',
+      tag: '04 · Tutela & Privacy',
+      title: 'Accesso Sicuro 14+ & Zero-Cloud',
+      desc: 'Verifica trasparente di Termini, Privacy e requisito 14+. Nessuna pubblicità, nessun tracciamento commerciale e credenziali scolastiche solo sul telefono.',
+    },
+  ];
+
+  const uniklasLightbox = $('uniklas-lightbox-dialog');
+  const uniklasLbImg = $('uniklas-lb-img');
+  const uniklasLbTitle = $('uniklas-lb-title');
+  const uniklasLbTag = $('uniklas-lb-tag');
+  const uniklasLbDesc = $('uniklas-lb-desc');
+  const uniklasLbCounter = $('uniklas-lb-counter');
+  let uniklasLbIdx = 0;
+
+  function renderUniklasLightbox(index) {
+    if (!uniklasLightbox) return;
+    uniklasLbIdx = (index + UNIKLAS_SCREENS.length) % UNIKLAS_SCREENS.length;
+    const item = UNIKLAS_SCREENS[uniklasLbIdx];
+    if (uniklasLbImg) {
+      uniklasLbImg.src = item.src;
+      uniklasLbImg.alt = item.title;
+    }
+    if (uniklasLbTitle) uniklasLbTitle.textContent = item.title;
+    if (uniklasLbTag) uniklasLbTag.textContent = item.tag;
+    if (uniklasLbDesc) uniklasLbDesc.textContent = item.desc;
+    if (uniklasLbCounter) uniklasLbCounter.textContent = `${uniklasLbIdx + 1} / ${UNIKLAS_SCREENS.length}`;
+  }
+
+  document.querySelectorAll('[data-uniklas-screen]').forEach((trigger) => {
+    trigger.addEventListener(
+      'click',
+      () => {
+        const idx = Number.parseInt(trigger.getAttribute('data-uniklas-screen') || '0', 10);
+        renderUniklasLightbox(Number.isFinite(idx) ? idx : 0);
+        uniklasLightbox?.showModal();
+      },
+      { signal }
+    );
+  });
+
+  $('uniklas-lb-prev')?.addEventListener('click', () => renderUniklasLightbox(uniklasLbIdx - 1), { signal });
+  $('uniklas-lb-next')?.addEventListener('click', () => renderUniklasLightbox(uniklasLbIdx + 1), { signal });
+
+  uniklasLightbox?.addEventListener(
+    'click',
+    (e) => {
+      if (e.target === uniklasLightbox) {
+        uniklasLightbox.close();
+      }
+    },
+    { signal }
+  );
+
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (!uniklasLightbox?.open) return;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        renderUniklasLightbox(uniklasLbIdx - 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        renderUniklasLightbox(uniklasLbIdx + 1);
+      }
+    },
+    { signal }
+  );
+
+  document.querySelectorAll('a[href="#uniklas-screens"]').forEach((anchor) => {
+    anchor.addEventListener(
+      'click',
+      (e) => {
+        e.preventDefault();
+        $('uniklas-screens')?.scrollIntoView({ behavior: 'smooth' });
+      },
+      { signal }
+    );
+  });
+
   const merchGrid = $('merch-grid');
   function renderMerch() {
     const products = MERCH_CATALOG[$('merch-school').value] || [];
@@ -1814,7 +1932,10 @@ export function initVibeApp() {
   if (initialHash === 'badgecover' || initialHash === 'merchandising') {
     navigateTo('badge', false);
     requestAnimationFrame(() => $(initialHash).scrollIntoView());
-  } else if (initialHash && ['home', 'proposte', 'eventi', 'badge', 'segnala'].includes(initialHash)) {
+  } else if (initialHash === 'uniklas-screens' || initialHash === 'uniklas-roadmap') {
+    navigateTo('uniklas', false);
+    requestAnimationFrame(() => $(initialHash)?.scrollIntoView());
+  } else if (initialHash && ['home', 'proposte', 'eventi', 'badge', 'uniklas', 'segnala'].includes(initialHash)) {
     navigateTo(initialHash, false);
   }
 
