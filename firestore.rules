@@ -72,8 +72,11 @@ service cloud.firestore {
         ])
         && request.resource.data.keys().hasOnly([
           'nome', 'classe', 'problema', 'dataInvio',
-          'plesso', 'categoria', 'anonima', 'codice'
+          'plesso', 'categoria', 'anonima', 'codice',
+          'privacyAccepted', 'privacyVersion'
         ])
+        && (!('privacyAccepted' in request.resource.data) || request.resource.data.privacyAccepted == true)
+        && (!('privacyVersion' in request.resource.data) || isSafeSingleLine(request.resource.data.privacyVersion, 3, 32))
         && isSafeSingleLine(request.resource.data.nome, 0, 80)
         && isSafeSingleLine(request.resource.data.classe, 0, 10)
         && isSafeMultiLine(request.resource.data.problema, 8, 4000)

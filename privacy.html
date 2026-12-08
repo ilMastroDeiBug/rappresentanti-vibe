@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="./favicon.png" />
+    <title>Informativa Privacy (GDPR) · Rappresentanti VIBE</title>
+    <meta name="description" content="Informativa sul trattamento dei dati personali del portale Rappresentanti VIBE (ITT Blaise Pascal e IPSIA Comandini)." />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <main class="legal-page-shell">
+        <header class="legal-topbar">
+          <a href="./index.html" class="rail-brand" aria-label="Torna al portale Rappresentanti VIBE">
+            <img src="./logo-vibe-round.png" alt="Logo Rappresentanti VIBE" class="rail-brand__crest" />
+            <div>
+              <div class="rail-brand__title">Rappresentanti VIBE</div>
+              <div class="rail-brand__sub">ITT Pascal · IPSIA Comandini</div>
+            </div>
+          </a>
+          <div class="legal-topbar__actions">
+            <a href="./cookie.html" class="btn btn-outline btn-sm">Cookie &amp; Storage</a>
+            <a href="./index.html" class="btn btn-primary btn-neon btn-sm">← Torna al portale</a>
+          </div>
+        </header>
+
+        <article class="panel legal-card">
+          <div class="legal-card__head">
+            <div class="hero-badge-row" style="margin-bottom: 0.75rem">
+              <span class="pill-tag pill-tag--neon">GDPR · Reg. UE 2016/679</span>
+              <span class="pill-tag pill-tag--outline">Versione v1.0-2026-12-08</span>
+            </div>
+            <h1>Informativa sul Trattamento dei Dati Personali</h1>
+            <p class="legal-meta">
+              Portale studentesco <strong>Rappresentanti VIBE</strong> (ITT Blaise Pascal – IPSIA Comandini, Cesena) · Ultimo aggiornamento: 8 Dicembre 2026
+            </p>
+          </div>
+
+          <section class="legal-section">
+            <h2>1. Titolari del Trattamento e Contatti</h2>
+            <p>
+              I Contitolari del trattamento dei dati personali raccolti tramite questo portale sono i referenti del progetto studentesco Rappresentanti VIBE:
+              <strong>Nick Caminati</strong> e <strong>Luca Bazzocchi</strong> (Cesena FC, Italia).
+            </p>
+            <p>
+              Per qualsiasi richiesta relativa alla privacy o all’esercizio dei diritti GDPR puoi scrivere alle email dedicate:
+              <a class="legal-inline-link" href="mailto:nickcaminati08@gmail.com">nickcaminati08@gmail.com</a> e
+              <a class="legal-inline-link" href="mailto:bazzo.tech.guides@gmail.com">bazzo.tech.guides@gmail.com</a>.
+            </p>
+          </section>
+
+          <section class="legal-section">
+            <h2>2. Categorie di Dati Trattati e Minimizzazione</h2>
+            <ul>
+              <li>
+                <strong>Sportello Segnalazioni (modulo pubblico):</strong> nome e cognome, classe, plesso (ITT Pascal / IPSIA Comandini), categoria, testo libero della segnalazione, codice ricevuta (<code>#VIBE-...</code>), timestamp d’invio e flag tecnico di accettazione (<code>privacyAccepted</code>, <code>privacyVersion</code>).
+              </li>
+              <li>
+                <strong>Separazione tra archivio privato e bacheca pubblica:</strong> i campi identificativi (nome, cognome, classe e testo dettagliato) sono salvati nella collezione privata <code>segnalazioni</code> accessibile solo allo Staff autorizzato. Sulla bacheca pubblica (<code>tickets</code>) compaiono esclusivamente codice, plesso, tipologia e stato di lavorazione.
+              </li>
+              <li>
+                <strong>Area Staff:</strong> email e credenziali dei soli rappresentanti/amministratori autorizzati in allowlist per la pubblicazione degli eventi e la gestione dei ticket.
+              </li>
+              <li>
+                <strong>Storage tecnico locale:</strong> preferenze salvate sul solo browser dell’utente per evitare voti o RSVP duplicati (<a class="legal-inline-link" href="./cookie.html">dettagli in Cookie &amp; Storage</a>).
+              </li>
+            </ul>
+          </section>
+
+          <section class="legal-section">
+            <h2>3. Finalità, Basi Giuridiche e Tutela dei Minori (14+)</h2>
+            <ul>
+              <li>
+                <strong>Gestione segnalazioni e proposte scolastiche (Art. 6.1.a / 6.1.b GDPR):</strong> consentire agli studenti di segnalare criticità su aule/strutture o proporre iniziative ai rappresentanti d’Istituto e verificarne lo stato tramite ticket.
+              </li>
+              <li>
+                <strong>Sicurezza e moderazione anti-abusi (Art. 6.1.f GDPR):</strong> prevenzione di spam, iniezioni XSS, linguaggio offensivo e accessi non autorizzati tramite regole server-side.
+              </li>
+              <li>
+                <strong>Requisito età minima 14 anni (Art. 8 GDPR e Art. 2-quinquies D.Lgs. 101/2018):</strong> l’invio di segnalazioni con dati personali è consentito agli studenti che abbiano compiuto 14 anni oppure con il consenso di chi esercita la responsabilità genitoriale.
+              </li>
+            </ul>
+            <div class="legal-highlight">
+              <strong>Regola di minimizzazione nel testo libero:</strong> non inserire nel messaggio della segnalazione dati particolari o sanitari tuoi o di terze persone (stato di salute, diagnosi, informazioni private altrui), né dati che non siano strettamente necessari a risolvere il problema scolastico.
+            </div>
+          </section>
+
+          <section class="legal-section">
+            <h2>4. Fornitori Tecnici (Art. 28 GDPR) e Siti Esterni</h2>
+            <p>
+              Nessun dato viene venduto, ceduto a inserzionisti o usato per profilazione pubblicitaria. Il portale utilizza esclusivamente:
+            </p>
+            <ul>
+              <li><strong>Google LLC / Firebase (progetto <code>listareset</code>):</strong> Cloud Firestore e Firebase Authentication per l’archiviazione dei ticket, delle segnalazioni e del calendario eventi (con Clausole Contrattuali Standard / EU-U.S. Data Privacy Framework).</li>
+              <li><strong>Hosting web statico HTTPS:</strong> erogazione di HTML, CSS, JavaScript e font ospitati localmente (nessuna richiesta automatica a Google Fonts CDN).</li>
+              <li><strong>Collegamenti esterni in uscita:</strong> i pulsanti verso Instagram, store BadgeCover (<code>badgecover.lovable.app</code>) e store Merchandising (<code>script.google.com</code>) aprono piattaforme di terze parti autonome solo su click esplicito dell’utente.</li>
+            </ul>
+          </section>
+
+          <section class="legal-section">
+            <h2>5. Tempi di Conservazione (Data Retention)</h2>
+            <ul>
+              <li><strong>Segnalazioni e ticket:</strong> conservati per il tempo necessario alla presa in carico da parte dei rappresentanti e comunque <strong>non oltre la chiusura dell’anno scolastico in corso (massimo 12 mesi)</strong>, con cancellazione periodica delle segnalazioni concluse.</li>
+              <li><strong>Dati nel browser (<code>localStorage</code>):</strong> restano unicamente sul dispositivo dell’utente finché non vengono cancellati manualmente o tramite il pulsante <em>Cancella dati locali</em>.</li>
+            </ul>
+          </section>
+
+          <section class="legal-section">
+            <h2>6. Misure di Sicurezza (Art. 32 GDPR)</h2>
+            <p>
+              Tutte le comunicazioni avvengono su protocollo cifrato <strong>HTTPS</strong>. L’accesso ai dati personali in <code>segnalazioni</code> è bloccato lato server da <strong>Firestore Security Rules</strong> restrittive che consentono la lettura/modifica esclusivamente agli account Staff verificati in allowlist (<code>isVeroAdmin()</code>) e impongono validazione di schema, lunghezza e blocco tag HTML/XSS prima della scrittura.
+            </p>
+          </section>
+
+          <section class="legal-section">
+            <h2>7. Cookie e Storage Locale (ePrivacy)</h2>
+            <p>
+              Il sito non imposta cookie di profilazione o tracciamento né utilizza strumenti di analytics. Per maggiori informazioni sugli strumenti tecnici di memorizzazione locale e su come cancellarli in autonomia visita la pagina <a class="legal-inline-link" href="./cookie.html">Cookie &amp; Storage</a>.
+            </p>
+          </section>
+
+          <section class="legal-section">
+            <h2>8. Diritti dell’Interessato e Reclamo al Garante</h2>
+            <p>
+              Ai sensi degli Artt. 15–22 del GDPR puoi richiedere in qualsiasi momento l’accesso, la rettifica, la cancellazione (indicando ad esempio il codice ricevuta <code>#VIBE-...</code> o nome e classe), la limitazione o l’opposizione al trattamento scrivendo a
+              <a class="legal-inline-link" href="mailto:nickcaminati08@gmail.com">nickcaminati08@gmail.com</a> oppure
+              <a class="legal-inline-link" href="mailto:bazzo.tech.guides@gmail.com">bazzo.tech.guides@gmail.com</a> (riscontro entro 30 giorni).
+            </p>
+            <p>
+              Resta sempre fermo il diritto di proporre reclamo al <strong>Garante per la Protezione dei Dati Personali</strong> (Piazza Venezia 11, 00187 Roma — <a class="legal-inline-link" href="https://www.garanteprivacy.it" target="_blank" rel="noopener noreferrer">www.garanteprivacy.it</a>).
+            </p>
+          </section>
+        </article>
+
+        <footer class="app-footer">
+          <div style="display: flex; align-items: center; gap: 0.6rem">
+            <img src="./logo-vibe-round.png" alt="Logo Rappresentanti VIBE" style="width: 26px; height: 26px; border-radius: 50%; background: var(--paper)" />
+            <span>© 2026 <strong style="color: var(--text-primary)">Rappresentanti VIBE</strong> · ITT Pascal – IPSIA Comandini</span>
+          </div>
+          <div class="footer-links">
+            <a class="footer-link" href="./index.html">Portale</a>
+            <a class="footer-link" href="./cookie.html">Cookie &amp; Storage</a>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

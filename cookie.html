@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="./favicon.png" />
+    <title>Cookie &amp; Storage Policy · Rappresentanti VIBE</title>
+    <meta name="description" content="Informativa su cookie e storage locale tecnico del portale Rappresentanti VIBE." />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <main class="legal-page-shell">
+        <header class="legal-topbar">
+          <a href="./index.html" class="rail-brand" aria-label="Torna al portale Rappresentanti VIBE">
+            <img src="./logo-vibe-round.png" alt="Logo Rappresentanti VIBE" class="rail-brand__crest" />
+            <div>
+              <div class="rail-brand__title">Rappresentanti VIBE</div>
+              <div class="rail-brand__sub">ITT Pascal · IPSIA Comandini</div>
+            </div>
+          </a>
+          <div class="legal-topbar__actions">
+            <a href="./privacy.html" class="btn btn-outline btn-sm">Privacy Policy</a>
+            <a href="./index.html" class="btn btn-primary btn-neon btn-sm">← Torna al portale</a>
+          </div>
+        </header>
+
+        <article class="panel legal-card">
+          <div class="legal-card__head">
+            <div class="hero-badge-row" style="margin-bottom: 0.75rem">
+              <span class="pill-tag pill-tag--neon">ePrivacy · Linee Guida Garante 10/06/2021</span>
+              <span class="pill-tag pill-tag--outline">Versione v1.0-2026-12-08</span>
+            </div>
+            <h1>Cookie &amp; Storage Locale</h1>
+            <p class="legal-meta">
+              Trasparenza sugli strumenti di memorizzazione usati da <strong>Rappresentanti VIBE</strong> · Ultimo aggiornamento: 8 Dicembre 2026
+            </p>
+          </div>
+
+          <section class="legal-section">
+            <div class="legal-highlight">
+              <strong>Zero cookie di tracciamento o pubblicità:</strong> questo sito non imposta cookie HTTP di profilazione, non utilizza Google Analytics né pixel pubblicitari e carica i propri caratteri tipografici localmente (senza chiamate a Google Fonts CDN). Ai sensi delle Linee Guida del Garante Privacy del 10 giugno 2021, gli strumenti strettamente tecnici elencati sotto <strong>non richiedono un banner di consenso</strong>.
+            </div>
+          </section>
+
+          <section class="legal-section">
+            <h2>1. Elenco Completo delle Chiavi Salvate sul Dispositivo</h2>
+            <div class="legal-table-wrap">
+              <table class="legal-table">
+                <thead>
+                  <tr>
+                    <th>Nome / Chiave</th>
+                    <th>Tecnologia</th>
+                    <th>Tipologia</th>
+                    <th>Finalità tecnica</th>
+                    <th>Durata</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>lista_vibe_votes_v2</code></td>
+                    <td><code>localStorage</code></td>
+                    <td>Tecnico / Funzionale</td>
+                    <td>Ricorda le proposte del programma già votate dal browser per evitare duplicati e aggiornare i contatori locali.</td>
+                    <td>Fino a cancellazione utente</td>
+                  </tr>
+                  <tr>
+                    <td><code>lista_vibe_rsvp_v2</code></td>
+                    <td><code>localStorage</code></td>
+                    <td>Tecnico / Funzionale</td>
+                    <td>Ricorda gli eventi in calendario per cui hai già confermato la presenza (RSVP).</td>
+                    <td>Fino a cancellazione utente</td>
+                  </tr>
+                  <tr>
+                    <td><code>firebaseLocalStorageDb</code></td>
+                    <td><code>IndexedDB</code></td>
+                    <td>Tecnico / Autenticazione</td>
+                    <td>Creato da Firebase Auth SDK <strong>solo</strong> se un membro dello Staff effettua l’accesso nell’area riservata.</td>
+                    <td>Fino a logout / pulizia browser</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="legal-section">
+            <h2>2. Risorse Esterne e Link in Uscita</h2>
+            <ul>
+              <li>
+                <strong>Firebase JS SDK (<code>www.gstatic.com/firebasejs/10.8.0/*</code>):</strong> libreria tecnica necessaria per connettere il calendario eventi, la bacheca ticket e lo sportello segnalazioni al database Cloud Firestore (progetto <code>listareset</code>).
+              </li>
+              <li>
+                <strong>Link esterni (Instagram, BadgeCover, Store Merchandising):</strong> sono semplici collegamenti esterni che aprono siti di terzi solo se cliccati dall’utente; nessun dato o cookie viene impostato prima del click.
+              </li>
+            </ul>
+          </section>
+
+          <section class="legal-section">
+            <h2>3. Come Cancellare Subito i Dati Salvati nel Browser</h2>
+            <p>
+              Puoi eliminare in qualsiasi momento le preferenze salvate in <code>localStorage</code> dalle impostazioni del tuo browser oppure cliccando direttamente sul pulsante qui sotto:
+            </p>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.75rem">
+              <button type="button" id="cookie-page-clear-btn" class="btn btn-primary btn-neon btn-sm">
+                Cancella subito i miei dati locali
+              </button>
+              <span id="cookie-page-clear-status" class="legal-meta" role="status" aria-live="polite"></span>
+            </div>
+          </section>
+
+          <section class="legal-section">
+            <h2>4. Contatti</h2>
+            <p>
+              Contitolari: <strong>Nick Caminati</strong> (<a class="legal-inline-link" href="mailto:nickcaminati08@gmail.com">nickcaminati08@gmail.com</a>) e
+              <strong>Luca Bazzocchi</strong> (<a class="legal-inline-link" href="mailto:bazzo.tech.guides@gmail.com">bazzo.tech.guides@gmail.com</a>).
+              Consulta anche l’<a class="legal-inline-link" href="./privacy.html">Informativa Privacy completa</a>.
+            </p>
+          </section>
+        </article>
+
+        <footer class="app-footer">
+          <div style="display: flex; align-items: center; gap: 0.6rem">
+            <img src="./logo-vibe-round.png" alt="Logo Rappresentanti VIBE" style="width: 26px; height: 26px; border-radius: 50%; background: var(--paper)" />
+            <span>© 2026 <strong style="color: var(--text-primary)">Rappresentanti VIBE</strong> · ITT Pascal – IPSIA Comandini</span>
+          </div>
+          <div class="footer-links">
+            <a class="footer-link" href="./index.html">Portale</a>
+            <a class="footer-link" href="./privacy.html">Privacy Policy</a>
+          </div>
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      document.getElementById('cookie-page-clear-btn')?.addEventListener('click', () => {
+        try {
+          localStorage.removeItem('lista_vibe_votes_v2');
+          localStorage.removeItem('lista_vibe_rsvp_v2');
+          const status = document.getElementById('cookie-page-clear-status');
+          if (status) {
+            status.textContent = 'Preferenze locali (voti e RSVP) eliminate dal browser.';
+          }
+        } catch {
+          const status = document.getElementById('cookie-page-clear-status');
+          if (status) {
+            status.textContent = 'Impossibile accedere a localStorage in questo browser.';
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

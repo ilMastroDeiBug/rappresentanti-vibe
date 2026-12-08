@@ -7,12 +7,6 @@
     <link rel="icon" href="./favicon.png" />
     <title>Rappresentanti VIBE · Pascal–Comandini</title>
     <meta name="description" content="Portale dei rappresentanti d’istituto del Pascal e del Comandini. Programma, calendario, vetrine e sportello studenti." />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
@@ -1074,6 +1068,18 @@
                 </div>
               </div>
 
+              <div class="privacy-consent-box">
+                <p class="privacy-micro-note">
+                  Nome, cognome, classe e messaggio sono leggibili solo dai rappresentanti d’Istituto autorizzati; sulla bacheca pubblica compaiono solo codice e stato. Non inserire dati sanitari o sensibili di terze persone.
+                </p>
+                <label class="privacy-consent-check" for="seg-privacy-consent">
+                  <input type="checkbox" id="seg-privacy-consent" required />
+                  <span>
+                    Dichiaro di avere almeno 14 anni (o il consenso di un genitore) e di aver letto l’<a href="./privacy.html" target="_blank" rel="noopener noreferrer">Informativa Privacy</a>.
+                  </span>
+                </label>
+              </div>
+
               <div id="seg-error-box" class="notice-box notice-box--err is-hidden" role="alert">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink: 0">
                   <circle cx="12" cy="12" r="10"></circle>
@@ -1119,7 +1125,11 @@
           <img src="./logo-vibe-round.png" alt="Logo Rappresentanti VIBE" style="width: 26px; height: 26px; border-radius: 50%; background: var(--paper)" />
           <span>© 2026 <strong style="color: var(--text-primary)">Rappresentanti VIBE</strong> · Istituto B. Pascal – Comandini</span>
         </div>
-        <div>Portale dei rappresentanti d’Istituto</div>
+        <div class="footer-links">
+          <a class="footer-link" href="./privacy.html">Privacy Policy</a>
+          <a class="footer-link" href="./cookie.html">Cookie &amp; Storage</a>
+          <button type="button" id="clear-local-data-btn" class="footer-clear-btn">Cancella dati locali</button>
+        </div>
       </footer>
     </div>
   </main>

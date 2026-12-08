@@ -45,6 +45,8 @@ const STORAGE_KEYS = {
   rsvp: 'lista_vibe_rsvp_v2',
 };
 
+const PRIVACY_POLICY_VERSION = 'v1.0-2026-12-08';
+
 const REPRESENTATIVES = [
   {
     id: '01',
@@ -1743,6 +1745,17 @@ export function initVibeApp() {
         return;
       }
 
+      const privacyConsent = $('seg-privacy-consent');
+      if (privacyConsent && !privacyConsent.checked) {
+        if (errorText) {
+          errorText.textContent =
+            'Conferma l’età minima (14 anni o consenso genitoriale) e la presa visione della Privacy Policy prima di inviare.';
+        }
+        errorBox?.classList.remove('is-hidden');
+        privacyConsent.focus();
+        return;
+      }
+
       errorBox?.classList.add('is-hidden');
       const form = e.currentTarget;
       const submitButton = form?.querySelector('[type="submit"]');
@@ -1768,6 +1781,8 @@ export function initVibeApp() {
           categoria: selectedType,
           anonima: false,
           codice: code,
+          privacyAccepted: true,
+          privacyVersion: PRIVACY_POLICY_VERSION,
         });
         batch.set(ticketRef, {
           code,
@@ -1809,6 +1824,25 @@ export function initVibeApp() {
       } catch {
         showToast(`Ricevuta: ${code}`);
       }
+    },
+    { signal }
+  );
+
+  $('clear-local-data-btn')?.addEventListener(
+    'click',
+    (e) => {
+      e.stopPropagation();
+      try {
+        localStorage.removeItem(STORAGE_KEYS.votes);
+        localStorage.removeItem(STORAGE_KEYS.rsvp);
+      } catch {
+        // Ignore storage restrictions
+      }
+      Object.keys(votedMap).forEach((k) => delete votedMap[k]);
+      Object.keys(rsvpMap).forEach((k) => delete rsvpMap[k]);
+      renderProposals();
+      renderEvents();
+      showToast('Dati locali (voti e RSVP) eliminati dal browser');
     },
     { signal }
   );
