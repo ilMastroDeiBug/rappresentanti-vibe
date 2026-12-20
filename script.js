@@ -358,6 +358,38 @@ function escapeHtml(raw) {
     .replace(/'/g, '&#39;');
 }
 
+function sanitizeHref(raw, fallback = '#') {
+  const value = String(raw || '').trim();
+  if (!value) return fallback;
+  if (value.startsWith('./') || (value.startsWith('/') && !value.startsWith('//'))) {
+    return value;
+  }
+  try {
+    const parsed = new URL(value, window.location.origin);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function createEl(tag, options = {}, children = []) {
+  const node = document.createElement(tag);
+  if (options.className) node.className = options.className;
+  if (options.text !== undefined) node.textContent = String(options.text);
+  if (options.attrs) {
+    for (const [k, v] of Object.entries(options.attrs)) {
+      if (v === false || v === null || v === undefined) continue;
+      node.setAttribute(k, v === true ? '' : String(v));
+    }
+  }
+  if (options.style) node.style.cssText = options.style;
+  for (const child of children) {
+    if (child === null || child === undefined || child === false) continue;
+    node.append(typeof child === 'string' ? document.createTextNode(child) : child);
+  }
+  return node;
+}
+
 function loadJson(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -635,31 +667,40 @@ export function initVibeApp() {
   function renderRoster() {
     const grid = $('roster-grid');
     if (!grid) return;
-    grid.innerHTML = REPRESENTATIVES
-      .map(
-        (c) => `
-      <article class="member-card" data-reveal>
-        <div class="member-card__top">
-          <div class="member-avatar" aria-hidden="true">
-            ${escapeHtml(c.initial)}
-            <img data-photo="${escapeHtml(c.photo)}" alt="">
-          </div>
-          <div class="member-meta">
-            <h3>${escapeHtml(c.name)}</h3>
-            <div class="member-role">${escapeHtml(c.role)}</div>
-          </div>
-        </div>
-        <div class="member-foot">
-          ${c.plesso ? '<span class="pill-tag pill-tag--slate">' + escapeHtml(c.plesso) + '</span>' : ''}
-          <a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer" class="member-ig">
-            <span>${escapeHtml(c.handle)}</span>
-            <span>↗</span>
-          </a>
-        </div>
-      </article>
-    `
-      )
-      .join('');
+    grid.replaceChildren(
+      ...REPRESENTATIVES.map((c) => {
+        const photoEl = createEl('img', { attrs: { 'data-photo': sanitizeHref(c.photo, ''), alt: '' } });
+        const avatar = createEl('div', { className: 'member-avatar', attrs: { 'aria-hidden': 'true' } }, [
+          String(c.initial || ''),
+          photoEl,
+        ]);
+        const meta = createEl('div', { className: 'member-meta' }, [
+          createEl('h3', { text: c.name }),
+          createEl('div', { className: 'member-role', text: c.role }),
+        ]);
+        const top = createEl('div', { className: 'member-card__top' }, [avatar, meta]);
+        const footChildren = [];
+        if (c.plesso) {
+          footChildren.push(createEl('span', { className: 'pill-tag pill-tag--slate', text: c.plesso }));
+        }
+        footChildren.push(
+          createEl(
+            'a',
+            {
+              className: 'member-ig',
+              attrs: {
+                href: sanitizeHref(c.url),
+                target: '_blank',
+                rel: 'noopener noreferrer',
+              },
+            },
+            [createEl('span', { text: c.handle }), createEl('span', { text: '↗' })]
+          )
+        );
+        const foot = createEl('div', { className: 'member-foot' }, footChildren);
+        return createEl('article', { className: 'member-card', attrs: { 'data-reveal': '' } }, [top, foot]);
+      })
+    );
     grid.querySelectorAll('.member-avatar img').forEach((photo) => {
       photo.addEventListener('load', () => photo.classList.add('is-loaded'), { once: true });
       photo.addEventListener('error', () => photo.remove(), { once: true });
@@ -701,54 +742,67 @@ export function initVibeApp() {
     );
 
     if (!items.length) {
-      grid.innerHTML = `
-        <div class="panel" style="grid-column: 1 / -1; padding: 2rem; text-align: center; color: var(--text-secondary)">
-          Nessuna proposta corrisponde alla ricerca. Prova un’altra parola chiave oppure invia la tua idea allo sportello.
-        </div>
-      `;
+      grid.replaceChildren(
+        createEl('div', {
+          className: 'panel',
+          style: 'grid-column: 1 / -1; padding: 2rem; text-align: center; color: var(--text-secondary)',
+          text: 'Nessuna proposta corrisponde alla ricerca. Prova un’altra parola chiave oppure invia la tua idea allo sportello.',
+        })
+      );
       return;
     }
 
-    grid.innerHTML = items
-      .map((p) => {
+    grid.replaceChildren(
+      ...items.map((p) => {
         const isVoted = Boolean(votedMap[p.num]);
         const count = p.baseVotes + (isVoted ? 1 : 0);
         const pct = Math.min(100, Math.max(18, Math.round((count / maxVotes) * 100)));
 
-        return `
-        <article class="proposal-card ${isVoted ? 'is-voted-card' : ''}">
-          <div class="proposal-head">
-            <span class="proposal-index">${escapeHtml(p.num)}</span>
-            <span class="pill-tag pill-tag--solid">${escapeHtml(p.catLabel)}</span>
-          </div>
-          <h3>${escapeHtml(p.title)}</h3>
-          <p>${escapeHtml(p.desc)}</p>
-          <div class="vote-meter" aria-hidden="true">
-            <div class="vote-meter__fill" style="width: ${pct}%"></div>
-          </div>
-          <div class="proposal-roadmap">
-            <ul class="roadmap-list">
-              ${p.steps
-                .map(
-                  (s, idx) =>
-                    `<li><span class="roadmap-step-num">${idx + 1}</span><span>${escapeHtml(s)}</span></li>`
-                )
-                .join('')}
-            </ul>
-          </div>
-          <div class="proposal-foot">
-            <button type="button" class="text-link-btn" data-toggle-roadmap="true">
-              Piano operativo +
-            </button>
-            <button type="button" class="support-btn ${isVoted ? 'is-voted' : ''}" data-vote-num="${escapeHtml(p.num)}">
-              <span>${isVoted ? 'Sostenuta ✓' : 'Supporta'}</span>
-              <span>· ${count}</span>
-            </button>
-          </div>
-        </article>
-      `;
+        const head = createEl('div', { className: 'proposal-head' }, [
+          createEl('span', { className: 'proposal-index', text: p.num }),
+          createEl('span', { className: 'pill-tag pill-tag--solid', text: p.catLabel }),
+        ]);
+        const meterFill = createEl('div', { className: 'vote-meter__fill', style: `width: ${pct}%` });
+        const meter = createEl('div', { className: 'vote-meter', attrs: { 'aria-hidden': 'true' } }, [meterFill]);
+        const roadmapList = createEl(
+          'ul',
+          { className: 'roadmap-list' },
+          p.steps.map((s, idx) =>
+            createEl('li', {}, [
+              createEl('span', { className: 'roadmap-step-num', text: String(idx + 1) }),
+              createEl('span', { text: s }),
+            ])
+          )
+        );
+        const roadmap = createEl('div', { className: 'proposal-roadmap' }, [roadmapList]);
+        const foot = createEl('div', { className: 'proposal-foot' }, [
+          createEl('button', {
+            className: 'text-link-btn',
+            attrs: { type: 'button', 'data-toggle-roadmap': 'true' },
+            text: 'Piano operativo +',
+          }),
+          createEl(
+            'button',
+            {
+              className: `support-btn ${isVoted ? 'is-voted' : ''}`,
+              attrs: { type: 'button', 'data-vote-num': p.num },
+            },
+            [
+              createEl('span', { text: isVoted ? 'Sostenuta ✓' : 'Supporta' }),
+              createEl('span', { text: `· ${count}` }),
+            ]
+          ),
+        ]);
+        return createEl('article', { className: `proposal-card ${isVoted ? 'is-voted-card' : ''}` }, [
+          head,
+          createEl('h3', { text: p.title }),
+          createEl('p', { text: p.desc }),
+          meter,
+          roadmap,
+          foot,
+        ]);
       })
-      .join('');
+    );
 
     syncDashboardWidgets();
   }
@@ -841,28 +895,58 @@ export function initVibeApp() {
       authDialog.setAttribute('aria-labelledby', 'staff-auth-title');
       authDialog.style.cssText =
         'width:min(92vw, 430px);padding:1.5rem;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:var(--radius-lg);box-shadow:0 24px 70px rgba(0,0,0,.55)';
-      authDialog.innerHTML = `
-        <form novalidate style="display:grid;gap:1rem">
-          <div>
-            <span class="kicker">Area riservata</span>
-            <h2 id="staff-auth-title" style="margin-top:.35rem">Accesso Staff</h2>
-            <p style="color:var(--text-secondary);font-size:.9rem">Accedi con l’account autorizzato dei rappresentanti.</p>
-          </div>
-          <div>
-            <label class="label-cap" for="staff-auth-email">Email</label>
-            <input id="staff-auth-email" class="field-input" type="email" maxlength="254" autocomplete="username" required />
-          </div>
-          <div>
-            <label class="label-cap" for="staff-auth-password">Password</label>
-            <input id="staff-auth-password" class="field-input" type="password" autocomplete="current-password" required />
-          </div>
-          <div id="staff-auth-error" class="notice-box notice-box--err is-hidden" role="alert"></div>
-          <div style="display:flex;justify-content:flex-end;gap:.6rem">
-            <button type="button" class="btn btn-outline" data-auth-cancel>Annulla</button>
-            <button type="submit" class="btn btn-cobalt" data-auth-submit>Accedi</button>
-          </div>
-        </form>
-      `;
+      const formEl = createEl('form', { attrs: { novalidate: '' }, style: 'display:grid;gap:1rem' }, [
+        createEl('div', {}, [
+          createEl('span', { className: 'kicker', text: 'Area riservata' }),
+          createEl('h2', { attrs: { id: 'staff-auth-title' }, style: 'margin-top:.35rem', text: 'Accesso Staff' }),
+          createEl('p', {
+            style: 'color:var(--text-secondary);font-size:.9rem',
+            text: 'Accedi con l’account autorizzato dei rappresentanti.',
+          }),
+        ]),
+        createEl('div', {}, [
+          createEl('label', { className: 'label-cap', attrs: { for: 'staff-auth-email' }, text: 'Email' }),
+          createEl('input', {
+            className: 'field-input',
+            attrs: {
+              id: 'staff-auth-email',
+              type: 'email',
+              maxlength: '254',
+              autocomplete: 'username',
+              required: '',
+            },
+          }),
+        ]),
+        createEl('div', {}, [
+          createEl('label', { className: 'label-cap', attrs: { for: 'staff-auth-password' }, text: 'Password' }),
+          createEl('input', {
+            className: 'field-input',
+            attrs: {
+              id: 'staff-auth-password',
+              type: 'password',
+              autocomplete: 'current-password',
+              required: '',
+            },
+          }),
+        ]),
+        createEl('div', {
+          className: 'notice-box notice-box--err is-hidden',
+          attrs: { id: 'staff-auth-error', role: 'alert' },
+        }),
+        createEl('div', { style: 'display:flex;justify-content:flex-end;gap:.6rem' }, [
+          createEl('button', {
+            className: 'btn btn-outline',
+            attrs: { type: 'button', 'data-auth-cancel': '' },
+            text: 'Annulla',
+          }),
+          createEl('button', {
+            className: 'btn btn-cobalt',
+            attrs: { type: 'submit', 'data-auth-submit': '' },
+            text: 'Accedi',
+          }),
+        ]),
+      ]);
+      authDialog.replaceChildren(formEl);
       document.body.appendChild(authDialog);
       const loginForm = authDialog.querySelector('form');
       const emailInput = authDialog.querySelector('#staff-auth-email');
@@ -1048,31 +1132,46 @@ export function initVibeApp() {
         const cd = computeEventCountdown(nextEv.date);
         const attending = Boolean(rsvpMap[nextEv.id]);
 
-        featuredSlot.innerHTML = `
-          <article class="panel-featured featured-event-banner">
-            <div>
-              <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.6rem">
-                <span class="pill-tag pill-tag--event">${escapeHtml(cd.label)}</span>
-                <span style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#FFFFFF">
-                  ${escapeHtml(CAT_LABELS[nextEv.cat] || 'In evidenza')}
-                </span>
-              </div>
-              <h2 style="font-size:clamp(1.4rem,3.4vw,2rem);color:#FFFFFF;margin-bottom:0.35rem">${escapeHtml(nextEv.title)}</h2>
-              <p style="font-size:0.9rem;color:#FFFFFF;margin-bottom:0.35rem">${escapeHtml(nextEv.place || '')}</p>
-              ${nextEv.desc ? `<p style="font-size:0.88rem;color:rgba(255, 255, 255, 0.85);max-width:60ch">${escapeHtml(nextEv.desc)}</p>` : ''}
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:0.55rem">
-              <button type="button" class="btn btn-primary btn-sm" data-rsvp-id="${escapeHtml(nextEv.id)}">
-                ${attending ? 'Ci sarò ✓' : 'Partecipo'}
-              </button>
-              <button type="button" class="btn btn-outline btn-sm" data-ics-id="${escapeHtml(nextEv.id)}" style="background:rgba(0, 0, 0, 0.38)">
-                + Salva .ics
-              </button>
-            </div>
-          </article>
-        `;
+        const infoBlock = createEl('div', {}, [
+          createEl('div', {
+            style: 'display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.6rem',
+          }, [
+            createEl('span', { className: 'pill-tag pill-tag--event', text: cd.label }),
+            createEl('span', {
+              style: 'font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#FFFFFF',
+              text: CAT_LABELS[nextEv.cat] || 'In evidenza',
+            }),
+          ]),
+          createEl('h2', {
+            style: 'font-size:clamp(1.4rem,3.4vw,2rem);color:#FFFFFF;margin-bottom:0.35rem',
+            text: nextEv.title,
+          }),
+          createEl('p', { style: 'font-size:0.9rem;color:#FFFFFF;margin-bottom:0.35rem', text: nextEv.place || '' }),
+          nextEv.desc
+            ? createEl('p', {
+                style: 'font-size:0.88rem;color:rgba(255, 255, 255, 0.85);max-width:60ch',
+                text: nextEv.desc,
+              })
+            : null,
+        ]);
+        const actionsBlock = createEl('div', { style: 'display:flex;flex-wrap:wrap;gap:0.55rem' }, [
+          createEl('button', {
+            className: 'btn btn-primary btn-sm',
+            attrs: { type: 'button', 'data-rsvp-id': nextEv.id },
+            text: attending ? 'Ci sarò ✓' : 'Partecipo',
+          }),
+          createEl('button', {
+            className: 'btn btn-outline btn-sm',
+            attrs: { type: 'button', 'data-ics-id': nextEv.id },
+            style: 'background:rgba(0, 0, 0, 0.38)',
+            text: '+ Salva .ics',
+          }),
+        ]);
+        featuredSlot.replaceChildren(
+          createEl('article', { className: 'panel-featured featured-event-banner' }, [infoBlock, actionsBlock])
+        );
       } else {
-        featuredSlot.innerHTML = '';
+        featuredSlot.replaceChildren();
       }
     }
 
@@ -1080,17 +1179,19 @@ export function initVibeApp() {
     const filtered = eventCategory === 'all' ? sorted : sorted.filter((ev) => ev.cat === eventCategory);
 
     if (!filtered.length) {
-      timeline.innerHTML = `
-        <div class="panel" style="padding:2rem;text-align:center;color:var(--text-secondary)">
-          Nessun evento trovato in questa categoria.
-        </div>
-      `;
+      timeline.replaceChildren(
+        createEl('div', {
+          className: 'panel',
+          style: 'padding:2rem;text-align:center;color:var(--text-secondary)',
+          text: 'Nessun evento trovato in questa categoria.',
+        })
+      );
       syncDashboardWidgets();
       return;
     }
 
-    timeline.innerHTML = filtered
-      .map((ev) => {
+    timeline.replaceChildren(
+      ...filtered.map((ev) => {
         const evDate = new Date(`${ev.date}T12:00:00`);
         const dayNum = Number.isNaN(evDate.getDate()) ? '--' : String(evDate.getDate()).padStart(2, '0');
         const monthTxt = Number.isNaN(evDate.getDate())
@@ -1099,37 +1200,46 @@ export function initVibeApp() {
         const cd = computeEventCountdown(ev.date);
         const attending = Boolean(rsvpMap[ev.id]);
 
-
-        return `
-        <article class="agenda-row">
-          <div class="date-stamp">
-            <span class="date-stamp__day">${escapeHtml(dayNum)}</span>
-            <span class="date-stamp__month">${escapeHtml(monthTxt)}</span>
-          </div>
-          <div>
-            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.35rem">
-              <span class="pill-tag pill-tag--solid">${escapeHtml(CAT_LABELS[ev.cat] || 'Evento')}</span>
-              <span class="pill-tag ${cd.cls}">${escapeHtml(cd.label)}</span>
-            </div>
-            <h3 style="font-size:1.15rem;color:#FFFFFF;margin-bottom:0.25rem">${escapeHtml(ev.title)}</h3>
-            <div style="font-size:0.82rem;font-weight:600;color:var(--accent-text);margin-bottom:0.35rem">${escapeHtml(ev.place || 'Pascal–Comandini')}</div>
-            ${ev.desc ? `<p style="font-size:0.88rem;color:var(--text-secondary)">${escapeHtml(ev.desc)}</p>` : ''}
-          </div>
-          <div class="agenda-actions">
-            <button type="button" class="action-chip ${attending ? 'is-active' : ''}" data-rsvp-id="${escapeHtml(ev.id)}">
-              ${attending ? 'Ci sarò ✓' : 'Partecipo'}
-            </button>
-            <button type="button" class="action-chip" data-ics-id="${escapeHtml(ev.id)}">+ Calendario</button>
-            ${
-              isAdmin && ev.firebaseBacked
-                ? `<button type="button" class="action-chip action-chip--danger" data-del-ev="${escapeHtml(ev.id)}">Elimina</button>`
-                : ''
-            }
-          </div>
-        </article>
-      `;
+        const stamp = createEl('div', { className: 'date-stamp' }, [
+          createEl('span', { className: 'date-stamp__day', text: dayNum }),
+          createEl('span', { className: 'date-stamp__month', text: monthTxt }),
+        ]);
+        const body = createEl('div', {}, [
+          createEl('div', {
+            style: 'display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.35rem',
+          }, [
+            createEl('span', { className: 'pill-tag pill-tag--solid', text: CAT_LABELS[ev.cat] || 'Evento' }),
+            createEl('span', { className: `pill-tag ${cd.cls}`, text: cd.label }),
+          ]),
+          createEl('h3', { style: 'font-size:1.15rem;color:#FFFFFF;margin-bottom:0.25rem', text: ev.title }),
+          createEl('div', {
+            style: 'font-size:0.82rem;font-weight:600;color:var(--accent-text);margin-bottom:0.35rem',
+            text: ev.place || 'Pascal–Comandini',
+          }),
+          ev.desc ? createEl('p', { style: 'font-size:0.88rem;color:var(--text-secondary)', text: ev.desc }) : null,
+        ]);
+        const actions = createEl('div', { className: 'agenda-actions' }, [
+          createEl('button', {
+            className: `action-chip ${attending ? 'is-active' : ''}`,
+            attrs: { type: 'button', 'data-rsvp-id': ev.id },
+            text: attending ? 'Ci sarò ✓' : 'Partecipo',
+          }),
+          createEl('button', {
+            className: 'action-chip',
+            attrs: { type: 'button', 'data-ics-id': ev.id },
+            text: '+ Calendario',
+          }),
+          isAdmin && ev.firebaseBacked
+            ? createEl('button', {
+                className: 'action-chip action-chip--danger',
+                attrs: { type: 'button', 'data-del-ev': ev.id },
+                text: 'Elimina',
+              })
+            : null,
+        ]);
+        return createEl('article', { className: 'agenda-row' }, [stamp, body, actions]);
       })
-      .join('');
+    );
 
     syncDashboardWidgets();
   }
@@ -1389,32 +1499,60 @@ export function initVibeApp() {
   const merchGrid = $('merch-grid');
   function renderMerch() {
     const products = MERCH_CATALOG[$('merch-school').value] || [];
-    merchGrid.innerHTML = products.map((product) => {
-      const { name, price, category, images, description, url } = product;
-      const variants = Object.entries(images);
-      const [color, photo] = variants[0];
-      return `<article class="merch-card panel" data-reveal>
-        <div class="merch-card__media">
-          <img src="${escapeHtml(photo)}" alt="${escapeHtml(name + ' · ' + color)}" loading="lazy" decoding="async" />
-        </div>
-        <div class="merch-card__body">
-          <div class="merch-card__heading">
-            <div><span class="kicker">${escapeHtml(category)}</span><h3>${escapeHtml(name)}</h3></div>
-            <strong class="merch-price">${merchCurrency.format(price)}</strong>
-          </div>
-          ${description ? '<p>' + escapeHtml(description) + '</p>' : ''}
-          <label class="merch-variant">
-            <span>Colore</span>
-            <select class="field-select" data-merch-photo aria-label="${escapeHtml('Colore · ' + name)}">
-              ${variants.map(([label, src]) => '<option value="' + escapeHtml(src) + '">' + escapeHtml(label) + '</option>').join('')}
-            </select>
-          </label>
-          <p>Taglie: ${escapeHtml(MERCH_SIZES.join(' · '))}</p>
-          <a class="btn btn-primary" href="${escapeHtml(url || MERCH_STORE_URL)}" target="_blank" rel="noopener noreferrer"
-            aria-label="${escapeHtml('Scopri ' + name + ' nello store ufficiale')}">Scopri il prodotto <span aria-hidden="true">↗</span></a>
-        </div>
-      </article>`;
-    }).join('');
+    merchGrid.replaceChildren(
+      ...products.map((product) => {
+        const { name, price, category, images, description, url } = product;
+        const variants = Object.entries(images);
+        const [color, photo] = variants[0];
+        const selectEl = createEl(
+          'select',
+          {
+            className: 'field-select',
+            attrs: { 'data-merch-photo': '', 'aria-label': `Colore · ${name}` },
+          },
+          variants.map(([label, src]) =>
+            createEl('option', { attrs: { value: sanitizeHref(src, '') }, text: label })
+          )
+        );
+        const media = createEl('div', { className: 'merch-card__media' }, [
+          createEl('img', {
+            attrs: {
+              src: sanitizeHref(photo, ''),
+              alt: `${name} · ${color}`,
+              loading: 'lazy',
+              decoding: 'async',
+            },
+          }),
+        ]);
+        const heading = createEl('div', { className: 'merch-card__heading' }, [
+          createEl('div', {}, [
+            createEl('span', { className: 'kicker', text: category }),
+            createEl('h3', { text: name }),
+          ]),
+          createEl('strong', { className: 'merch-price', text: merchCurrency.format(price) }),
+        ]);
+        const body = createEl('div', { className: 'merch-card__body' }, [
+          heading,
+          description ? createEl('p', { text: description }) : null,
+          createEl('label', { className: 'merch-variant' }, [createEl('span', { text: 'Colore' }), selectEl]),
+          createEl('p', { text: `Taglie: ${MERCH_SIZES.join(' · ')}` }),
+          createEl(
+            'a',
+            {
+              className: 'btn btn-primary',
+              attrs: {
+                href: sanitizeHref(url || MERCH_STORE_URL, MERCH_STORE_URL),
+                target: '_blank',
+                rel: 'noopener noreferrer',
+                'aria-label': `Scopri ${name} nello store ufficiale`,
+              },
+            },
+            ['Scopri il prodotto ', createEl('span', { attrs: { 'aria-hidden': 'true' }, text: '↗' })]
+          ),
+        ]);
+        return createEl('article', { className: 'merch-card panel', attrs: { 'data-reveal': '' } }, [media, body]);
+      })
+    );
     observeReveals(merchGrid);
   }
 
@@ -1530,7 +1668,7 @@ export function initVibeApp() {
       if (!variant) return;
       const card = variant.closest('.merch-card');
       const photo = card.querySelector('img');
-      photo.src = variant.value;
+      photo.src = sanitizeHref(variant.value, '');
       photo.alt = card.querySelector('h3').textContent + ' · ' + variant.selectedOptions[0].textContent;
     }, { signal });
     renderMerch();
@@ -1598,28 +1736,42 @@ export function initVibeApp() {
     if ($('tickets-count-pill')) $('tickets-count-pill').textContent = `${ticketsList.length} TICKET`;
     if (!list) return;
 
-    list.innerHTML = ticketsList.length ? ticketsList
-      .slice(0, 8)
-      .map((t, index) => {
-        const isOk = t.status === 'RISOLTO' || t.status === 'APPROVATA';
-        const pillCls = isOk ? 'pill-tag--ok' : t.status === 'PRESO IN CARICO' ? 'pill-tag--solid' : 'pill-tag--outline';
-        const canUpdate = isAdmin && t.firebaseBacked;
-        return `
-        <article class="ticket-card">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem">
-            <span style="font-family:var(--font-display);font-size:0.78rem;font-weight:700;color:var(--accent-text)">
-              #${escapeHtml(t.code)}
-            </span>
-            ${isAdmin
-              ? `<button type="button" class="pill-tag ${pillCls}" data-cycle-ticket="${index}" style="cursor:${canUpdate ? 'pointer' : 'default'}" title="${canUpdate ? 'Aggiorna lo stato del ticket' : ''}" ${canUpdate ? '' : 'disabled'}>${escapeHtml(t.status)}</button>`
-              : `<span class="pill-tag ${pillCls}">${escapeHtml(t.status)}</span>`
-            }
-          </div>
-          <div class="ticket-topic">${escapeHtml(t.type)}</div>
-        </article>
-      `;
-      })
-      .join('') : '<p>Nessuna segnalazione registrata.</p>';
+    if (!ticketsList.length) {
+      list.replaceChildren(createEl('p', { text: 'Nessuna segnalazione registrata.' }));
+    } else {
+      list.replaceChildren(
+        ...ticketsList.slice(0, 8).map((t, index) => {
+          const isOk = t.status === 'RISOLTO' || t.status === 'APPROVATA';
+          const pillCls = isOk ? 'pill-tag--ok' : t.status === 'PRESO IN CARICO' ? 'pill-tag--solid' : 'pill-tag--outline';
+          const canUpdate = isAdmin && t.firebaseBacked;
+          const statusEl = isAdmin
+            ? createEl('button', {
+                className: `pill-tag ${pillCls}`,
+                attrs: {
+                  type: 'button',
+                  'data-cycle-ticket': String(index),
+                  title: canUpdate ? 'Aggiorna lo stato del ticket' : '',
+                  disabled: canUpdate ? false : true,
+                },
+                style: `cursor:${canUpdate ? 'pointer' : 'default'}`,
+                text: t.status,
+              })
+            : createEl('span', { className: `pill-tag ${pillCls}`, text: t.status });
+          return createEl('article', { className: 'ticket-card' }, [
+            createEl('div', {
+              style: 'display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem',
+            }, [
+              createEl('span', {
+                style: 'font-family:var(--font-display);font-size:0.78rem;font-weight:700;color:var(--accent-text)',
+                text: `#${t.code}`,
+              }),
+              statusEl,
+            ]),
+            createEl('div', { className: 'ticket-topic', text: t.type }),
+          ]);
+        })
+      );
+    }
 
     syncDashboardWidgets();
   }
@@ -1638,26 +1790,29 @@ export function initVibeApp() {
       panel.setAttribute('aria-label', 'Segnalazioni riservate allo Staff');
       $('tickets-list')?.after(panel);
     }
-    panel.innerHTML = `
-      <h4 style="color:var(--text-primary);margin:1rem 0 .6rem">Segnalazioni riservate · Area Staff</h4>
-      ${privateReports
-        .map(
-          (report) => `
-            <article class="ticket-card">
-              <p style="font-size:.78rem;color:var(--blue-frost);font-weight:700">
-                ${escapeHtml(report.code ? `#${report.code} · ` : '')}${escapeHtml(report.anonymous ? 'Segnalazione Anonima' : report.name || 'Segnalazione Firmata')}${report.className ? ` · ${escapeHtml(report.className)}` : ''}
-              </p>
-              <p style="font-size:.88rem;color:var(--text-primary);line-height:1.48;margin:.45rem 0">
-                ${escapeHtml(report.message)}
-              </p>
-              <div style="font-size:.74rem;color:var(--text-muted)">
-                ${escapeHtml(report.place)} · ${escapeHtml(report.type)}
-              </div>
-            </article>
-          `
-        )
-        .join('')}
-    `;
+    panel.replaceChildren(
+      createEl('h4', {
+        style: 'color:var(--text-primary);margin:1rem 0 .6rem',
+        text: 'Segnalazioni riservate · Area Staff',
+      }),
+      ...privateReports.map((report) => {
+        const header = `${report.code ? `#${report.code} · ` : ''}${report.anonymous ? 'Segnalazione Anonima' : report.name || 'Segnalazione Firmata'}${report.className ? ` · ${report.className}` : ''}`;
+        return createEl('article', { className: 'ticket-card' }, [
+          createEl('p', {
+            style: 'font-size:.78rem;color:var(--blue-frost);font-weight:700',
+            text: header,
+          }),
+          createEl('p', {
+            style: 'font-size:.88rem;color:var(--text-primary);line-height:1.48;margin:.45rem 0',
+            text: report.message,
+          }),
+          createEl('div', {
+            style: 'font-size:.74rem;color:var(--text-muted)',
+            text: `${report.place} · ${report.type}`,
+          }),
+        ]);
+      })
+    );
   }
 
   $('tickets-list')?.addEventListener(
@@ -1849,6 +2004,7 @@ export function initVibeApp() {
 
   let disposed = false;
   let authGeneration = 0;
+  let stopTickets = null;
   const stopEvents = onSnapshot(
     collection(db, 'eventi'),
     (snapshot) => {
@@ -1863,38 +2019,15 @@ export function initVibeApp() {
       showToast('Agenda non aggiornata da Firebase. Controlla connessione e regole.');
     }
   );
-  const stopTickets = onSnapshot(
-    query(collection(db, 'tickets'), orderBy('createdAt', 'desc'), limit(8)),
-    (snapshot) => {
-      const remoteTickets = snapshot.docs.map((ticketDoc) => {
-        const data = ticketDoc.data();
-        return {
-          code: String(data.code || ticketDoc.id),
-          plesso: String(data.plesso || 'Entrambi i plessi'),
-          type: String(data.type || 'Segnalazione'),
-          author: String(data.author || 'Segnalazione Anonima'),
-          status: String(data.status || 'IN ANALISI'),
-          text: 'Dettagli riservati ai rappresentanti.',
-          createdAt: data.createdAt,
-          firebaseBacked: true,
-        };
-      });
-      remoteTickets.sort(
-        (a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)
-      );
-      ticketsList = remoteTickets;
-      renderTickets();
-    },
-    (error) => {
-      console.error('Firebase ticket subscription failed:', error);
-      showToast('Bacheca ticket non aggiornata. Controlla connessione e regole.');
-    }
-  );
   const stopAuth = onAuthStateChanged(auth, async (user) => {
     const generation = ++authGeneration;
     stopPrivateReports?.();
     stopPrivateReports = null;
+    stopTickets?.();
+    stopTickets = null;
     privateReports = [];
+    ticketsList = [];
+    renderTickets();
     isAdmin = false;
     if (!user || user.isAnonymous) {
       staffConsoleOpen = false;
@@ -1911,6 +2044,33 @@ export function initVibeApp() {
 
       isAdmin = true;
       syncAdminUI();
+      stopTickets = onSnapshot(
+        query(collection(db, 'tickets'), orderBy('createdAt', 'desc'), limit(8)),
+        (snapshot) => {
+          const remoteTickets = snapshot.docs.map((ticketDoc) => {
+            const data = ticketDoc.data();
+            return {
+              code: String(data.code || ticketDoc.id),
+              plesso: String(data.plesso || 'Entrambi i plessi'),
+              type: String(data.type || 'Segnalazione'),
+              author: String(data.author || 'Segnalazione Anonima'),
+              status: String(data.status || 'IN ANALISI'),
+              text: 'Dettagli riservati ai rappresentanti.',
+              createdAt: data.createdAt,
+              firebaseBacked: true,
+            };
+          });
+          remoteTickets.sort(
+            (a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)
+          );
+          ticketsList = remoteTickets;
+          renderTickets();
+        },
+        (error) => {
+          console.error('Firebase ticket subscription failed:', error);
+          showToast('Bacheca ticket non aggiornata. Controlla connessione e regole.');
+        }
+      );
       stopPrivateReports = onSnapshot(
         collection(db, 'segnalazioni'),
         (snapshot) => {
@@ -1978,7 +2138,7 @@ export function initVibeApp() {
     authGeneration += 1;
     abortController.abort();
     stopEvents();
-    stopTickets();
+    stopTickets?.();
     stopAuth();
     stopPrivateReports?.();
     authDialog?.remove();

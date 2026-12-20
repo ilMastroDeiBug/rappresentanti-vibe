@@ -8,14 +8,20 @@ service cloud.firestore {
           request.auth.token.firebase.sign_in_provider == 'password'
           || request.auth.token.email_verified == true
         )
-        && request.auth.token.email in [
-          'marsid.salia.stud@ispascalcomandini.it',
-          'alessia.scarpetta.stud@ispascalcomandini.it',
-          'alessandro.stortini.stud@ispascalcomandini.it',
-          'davide.arfelli.stud@ispascalcomandini.it',
-          'bazzo.tech.guides@gmail.com',
-          'nick.caminati.stud@ispascalcomandini.it'
-        ];
+        && request.auth.token.email is string
+        && (
+          request.auth.token.email.lower() in [
+            'marsid.salia.stud@ispascalcomandini.it',
+            'alessia.scarpetta.stud@ispascalcomandini.it',
+            'alessandro.stortini.stud@ispascalcomandini.it',
+            'davide.arfelli.stud@ispascalcomandini.it',
+            'bazzo.tech.guides@gmail.com',
+            'nick.caminati.stud@ispascalcomandini.it',
+            'noemi.sordano.stud@ispascalcomandini.it',
+            'noemi.giorgetti.stud@ispascalcomandini.it'
+          ]
+          || exists(/databases/$(database)/documents/staff_admins/$(request.auth.token.email.lower()))
+        );
     }
 
     function hasOffensiveLanguage(value) {
@@ -40,6 +46,10 @@ service cloud.firestore {
         && value.matches('(?s).*\\S.*')
         && !value.matches('(?s).*[<>].*')
         && !hasOffensiveLanguage(value);
+    }
+
+    function isValidTicketCode(ticketCode) {
+      return ticketCode is string && ticketCode.matches('^VIBE-[A-F0-9]{16}$');
     }
 
     function validEvent(isUpdate) {
@@ -97,8 +107,7 @@ service cloud.firestore {
             && request.resource.data.nome.size() >= 2
             && request.resource.data.classe.size() >= 2)
         )
-        && request.resource.data.codice is string
-        && request.resource.data.codice.matches('^VIBE-[A-F0-9]{16}$')
+        && isValidTicketCode(request.resource.data.codice)
         && existsAfter(ticketPath)
         && getAfter(ticketPath).data.reportId == segnalazioneId
         && getAfter(ticketPath).data.code == request.resource.data.codice
@@ -116,7 +125,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
           'code', 'reportId', 'plesso', 'type', 'author', 'status', 'createdAt'
         ])
-        && ticketCode.matches('^VIBE-[A-F0-9]{16}$')
+        && isValidTicketCode(ticketCode)
         && request.resource.data.code == ticketCode
         && request.resource.data.reportId is string
         && request.resource.data.reportId.matches('^[A-Za-z0-9]{20}$')
@@ -153,7 +162,8 @@ service cloud.firestore {
     }
 
     match /tickets/{ticketCode} {
-      allow read: if true;
+      allow get: if isVeroAdmin() || isValidTicketCode(ticketCode);
+      allow list: if isVeroAdmin();
       allow create: if validPublicTicket(ticketCode);
       allow update: if isVeroAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
@@ -161,6 +171,10 @@ service cloud.firestore {
           'IN ANALISI', 'PRESO IN CARICO', 'RISOLTO'
         ];
       allow delete: if isVeroAdmin();
+    }
+
+    match /staff_admins/{adminEmail} {
+      allow read, write: if false;
     }
   }
 }
