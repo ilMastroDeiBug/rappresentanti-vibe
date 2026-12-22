@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="./favicon.png" />
     <title>Rappresentanti VIBE · Pascal–Comandini</title>
-    <meta name="description" content="Portale dei rappresentanti d’istituto del Pascal e del Comandini. Programma, calendario, vetrine e sportello studenti." />
+    <meta name="description" content="Portale dei rappresentanti d’istituto del Pascal e del Comandini. Programma, calendario, BadgeCover e sportello studenti." />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
@@ -61,7 +61,7 @@
           <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
           <line x1="12" y1="22.08" x2="12" y2="12"></line>
         </svg>
-        <span>BadgeCover e Merch</span>
+        <span>BadgeCover</span>
       </button>
 
       <button type="button" class="rail-nav__btn" data-nav="uniklas">
@@ -276,22 +276,22 @@
             </div>
           </article>
 
-          <!-- BadgeCover 3D & Capsule Merch Teaser -->
+          <!-- BadgeCover Teaser -->
           <article class="panel bento-tile bento-tile--click bento-span-6" data-reveal data-nav="badge" role="button" tabindex="0">
             <div style="display: flex; align-items: center; justify-content: space-between">
-              <span class="kicker">Vetrine</span>
-              <span class="pill-tag pill-tag--solid">DUE STORE</span>
+              <span class="kicker">Vetrina</span>
+              <span class="pill-tag pill-tag--solid">STORE UFFICIALE</span>
             </div>
             <div>
               <h3 style="font-size: 1.28rem; color: #FFFFFF; margin-bottom: 0.3rem">
-                BadgeCover e merchandising
+                BadgeCover
               </h3>
               <p style="font-size: 0.88rem; color: var(--text-secondary)">
-                Scopri le cover per badge scolastici e la collezione di abbigliamento dei Rappresentanti VIBE.
+                Scopri le cover ufficiali per il badge scolastico, disponibili in versione classica o personalizzata.
               </p>
             </div>
             <div style="font-size: 0.84rem; font-weight: 700; color: var(--accent-line)">
-              Apri le vetrine →
+              Scopri BadgeCover →
             </div>
           </article>
 
@@ -489,16 +489,11 @@
         <div class="agenda-timeline" id="agenda-timeline"></div>
       </section>
 
-      <!-- Vetrine BadgeCover e merchandising -->
-      <section id="view-badge" class="page-view" aria-label="Vetrine BadgeCover e merchandising">
-        <nav class="showcase-nav" aria-label="Vetrine">
-          <a class="btn btn-outline btn-sm" href="#badgecover">BadgeCover</a>
-          <a class="btn btn-outline btn-sm" href="#merchandising">Merchandising</a>
-        </nav>
-
+      <!-- Vetrina BadgeCover -->
+      <section id="view-badge" class="page-view" aria-label="Vetrina BadgeCover">
         <section id="badgecover" class="showcase-section" aria-labelledby="badge-title" data-reveal>
-          <div class="merch-hero badge-hero">
-            <div class="merch-hero__copy">
+          <div class="showcase-hero badge-hero">
+            <div class="showcase-hero__copy">
               <h1 id="badge-title">BadgeCover.</h1>
               <p>Cover per il badge scolastico, disponibili in versione classica o con grafica personalizzata. Ordini sul sito ufficiale e ritiro a scuola.</p>
               <a class="btn btn-primary btn-neon" href="https://badgecover.lovable.app/" target="_blank" rel="noopener noreferrer">Acquista il tuo BadgeCover <span aria-hidden="true">↗</span></a>
@@ -524,43 +519,13 @@
           <div class="badge-models">
             <article class="panel badge-model" data-reveal>
               <div><h3>Cover badge classica</h3><p>Scegli il colore della cover del tuo badge.</p></div>
-              <strong class="merch-price">3,00 € <small>/ pezzo</small></strong>
+              <strong class="badge-price">3,00 € <small>/ pezzo</small></strong>
             </article>
             <article class="panel badge-model" data-reveal>
               <div><h3>Cover badge personalizzata</h3><p>Personalizza la cover con la tua grafica stampata.</p></div>
-              <strong class="merch-price">3,00 € <small>/ pezzo</small></strong>
+              <strong class="badge-price">3,00 € <small>/ pezzo</small></strong>
             </article>
           </div>
-        </section>
-
-        <section id="merchandising" class="showcase-section merch-showcase" aria-labelledby="merch-title">
-          <div class="merch-hero" data-reveal>
-            <div class="merch-hero__copy">
-              <span class="kicker">Merch ufficiale</span>
-              <h2 id="merch-title">Indossa<br /><span class="text-neon">VIBE.</span></h2>
-              <p>La collezione ufficiale dei Rappresentanti VIBE per Pascal e Comandini.</p>
-              <a class="btn btn-primary" href="https://script.google.com/macros/s/AKfycbywrT14t_Jw_sCfAqKOcyTX_bvzPgG6HVPcRmKsnSAcinWMGG9EMiGk-98C_NHjHWXGhA/exec" data-store-link target="_blank" rel="noopener noreferrer">Visita lo store ufficiale <span aria-hidden="true">↗</span></a>
-            </div>
-            <div class="merch-hero__mark">
-              <img src="./logo-vibe-round.png" width="600" height="600" alt="Logo originale Rappresentanti VIBE" />
-            </div>
-          </div>
-
-          <section class="merch-catalog" aria-labelledby="merch-catalog-title">
-            <div class="page-header merch-catalog__header">
-              <h2 id="merch-catalog-title">La collezione</h2>
-              <label for="merch-school">Istituto <select id="merch-school" class="field-select"></select></label>
-            </div>
-            <div class="merch-grid" id="merch-grid"></div>
-          </section>
-
-          <aside class="merch-store" data-reveal aria-labelledby="merch-store-title">
-            <div>
-              <h2 id="merch-store-title">Store merchandising dei Rappresentanti VIBE</h2>
-              <p>Consulta prodotti, varianti e disponibilità direttamente sullo store.</p>
-            </div>
-            <a class="btn btn-primary" href="https://script.google.com/macros/s/AKfycbywrT14t_Jw_sCfAqKOcyTX_bvzPgG6HVPcRmKsnSAcinWMGG9EMiGk-98C_NHjHWXGhA/exec" data-store-link target="_blank" rel="noopener noreferrer">Apri lo store <span aria-hidden="true">↗</span></a>
-          </aside>
         </section>
       </section>
 
@@ -1169,7 +1134,7 @@
         <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
         <line x1="12" y1="22.08" x2="12" y2="12"></line>
       </svg>
-      <span>Vetrine</span>
+      <span>BadgeCover</span>
     </button>
     <button type="button" class="mobile-tab__btn" data-nav="uniklas">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

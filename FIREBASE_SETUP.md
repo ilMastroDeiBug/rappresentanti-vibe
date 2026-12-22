@@ -7,7 +7,7 @@ Il client usa il progetto Firebase già presente in `script-vecchio.js`. La conf
 - `eventi`: lettura pubblica; creazione e rimozione soltanto per account Staff autorizzati.
 - `segnalazioni`: invio pubblico e lettura riservata allo Staff. Nome, classe e testo restano in questa collezione privata.
 - `tickets`: bacheca pubblica con codice, plesso, categoria e stato; non contiene nome, classe o testo della segnalazione. Solo lo Staff può aggiornare lo stato.
-- Voti, RSVP, prenotazioni badge e notifiche merch restano locali/demo, come richiesto per questo ambito.
+- Voti, RSVP e prenotazioni badge restano locali/demo, come richiesto per questo ambito.
 
 ## Passaggi per attivare il progetto
 

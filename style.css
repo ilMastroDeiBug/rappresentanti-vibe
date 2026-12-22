@@ -1850,8 +1850,8 @@
   transform: translateX(-50%) translateY(0);
 }
 
-/* Merch */
-.merch-hero {
+/* Vetrina */
+.showcase-hero {
   display: grid;
   min-height: 390px;
   overflow: hidden;
@@ -1860,114 +1860,28 @@
   background: var(--bg-surface);
 }
 
-.merch-hero__copy {
+.showcase-hero__copy {
   align-self: center;
   padding: clamp(1.35rem, 5vw, 4.5rem);
 }
 
-.merch-hero h1,
-.merch-hero h2 {
+.showcase-hero h1,
+.showcase-hero h2 {
   margin: 0.6rem 0 1rem;
   font-size: clamp(2.6rem, 6.4vw, 7rem);
   line-height: 0.94;
   letter-spacing: -0.07em;
 }
 
-.merch-hero p,
-.merch-store p {
+.showcase-hero p {
   max-width: 46ch;
   color: var(--text-secondary);
 }
 
-.merch-hero .btn { margin-top: 1.5rem; }
+.showcase-hero .btn { margin-top: 1.5rem; }
 
-.merch-hero__mark {
-  min-height: 225px;
-  padding: clamp(2rem, 5vw, 4rem);
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(ellipse at center, #292929, transparent 68%),
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 13px),
-    #000000;
-}
+.badge-price { white-space: nowrap; font-family: var(--font-display); font-size: 1.15rem; }
 
-.merch-hero__mark img {
-  display: block;
-  width: min(100%, clamp(170px, 28vw, 410px));
-  height: auto;
-  filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.65));
-}
-
-.merch-catalog,
-.merch-store { margin-top: clamp(2.5rem, 7vw, 6rem); }
-
-.merch-catalog__header {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.merch-catalog__header label { font-size: 0.85rem; }
-.merch-catalog__header select { margin-top: 0.25rem; }
-
-.merch-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: clamp(0.85rem, 2vw, 1.4rem);
-}
-
-.merch-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  transition: translate 220ms var(--ease), border-color 220ms, box-shadow 220ms;
-}
-
-.merch-card__media {
-  overflow: hidden;
-  border-bottom: 1px solid var(--border-subtle);
-  background: #000000;
-  aspect-ratio: 1.6;
-}
-
-.merch-card__media img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  transition: transform 450ms var(--ease);
-}
-
-.merch-card__body {
-  flex: 1;
-  display: grid;
-  grid-template-rows: minmax(3.2rem, 1fr) repeat(3, auto);
-  gap: 0.8rem;
-  padding: clamp(1rem, 2vw, 1.45rem);
-}
-
-.merch-card__body p { color: var(--text-secondary); font-size: 0.83rem; }
-.merch-card__heading { display: flex; justify-content: space-between; gap: 0.6rem; }
-.merch-card__heading h3 { margin-top: 0.32rem; font-size: 1.25rem; }
-.merch-price { white-space: nowrap; font-family: var(--font-display); font-size: 1.15rem; }
-.merch-variant { display: grid; gap: 0.25rem; font-size: 0.82rem; }
-
-.merch-store {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1.25rem;
-  padding: clamp(1.25rem, 4vw, 3.2rem);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-xl);
-}
-
-.merch-store p { margin-top: 0.45rem; }
 .btn { text-decoration: none; text-align: center; }
 .btn-primary { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); }
 .btn-primary:hover { border-color: #FFFFFF; box-shadow: 0 8px 24px rgba(255, 255, 255, 0.16); }
@@ -1983,13 +1897,6 @@
   box-shadow: 0 3px 14px var(--accent-neon-glow);
 }
 
-.merch-card__heading .kicker::before {
-  content: '';
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent-neon);
-}
 .member-foot { flex-wrap: wrap; }
 .member-foot .member-ig { margin-left: auto; overflow-wrap: anywhere; }
 .member-card { min-width: 0; border-top-color: var(--border-strong); }
@@ -1999,7 +1906,7 @@
 .bento-tile, .report-grid > * { min-width: 0; }
 
 @media (min-width: 720px) {
-  .merch-hero { grid-template-columns: 0.95fr 1.05fr; }
+  .showcase-hero { grid-template-columns: 0.95fr 1.05fr; }
 }
 
 @media (max-width: 420px) {
@@ -2008,18 +1915,12 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .merch-card:hover, .member-card:hover {
+  .member-card:hover {
     translate: 0 -4px;
     border-color: var(--accent-neon);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
-  }
-
-  .member-card:hover {
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48),
                 0 0 14px color-mix(in srgb, var(--accent-neon) 12%, transparent);
   }
-
-  .merch-card:hover img { transform: scale(1.045); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -2035,25 +1936,12 @@
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .merch-card:hover, .member-card:hover { translate: none; transform: none; }
-  .merch-card:hover img, .bento-tile--click:hover { transform: none; }
+  .member-card:hover { translate: none; transform: none; }
+  .bento-tile--click:hover { transform: none; }
 }
 
 /* Vetrina BadgeCover */
-.showcase-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-bottom: 1.15rem;
-}
-
 .showcase-section { scroll-margin-top: 5rem; }
-
-.merch-showcase {
-  margin-top: clamp(2.5rem, 7vw, 6rem);
-  padding-top: clamp(1.5rem, 4vw, 3rem);
-  border-top: 1px solid var(--border-strong);
-}
 
 .badge-hero { background: linear-gradient(140deg, #292929, #000000); }
 .badge-hero h1 { font-size: clamp(2.3rem, 6vw, 6.5rem); }

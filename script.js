@@ -1,7 +1,3 @@
-import { MERCH_CATALOG, MERCH_SIZES } from './merch-catalog.js';
-
-const MERCH_STORE_URL = 'https://script.google.com/macros/s/AKfycbywrT14t_Jw_sCfAqKOcyTX_bvzPgG6HVPcRmKsnSAcinWMGG9EMiGk-98C_NHjHWXGhA/exec';
-
 // Rappresentanti VIBE — Interactive Front-End Engine (Vanilla JS)
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
@@ -1496,66 +1492,6 @@ export function initVibeApp() {
     );
   });
 
-  const merchGrid = $('merch-grid');
-  function renderMerch() {
-    const products = MERCH_CATALOG[$('merch-school').value] || [];
-    merchGrid.replaceChildren(
-      ...products.map((product) => {
-        const { name, price, category, images, description, url } = product;
-        const variants = Object.entries(images);
-        const [color, photo] = variants[0];
-        const selectEl = createEl(
-          'select',
-          {
-            className: 'field-select',
-            attrs: { 'data-merch-photo': '', 'aria-label': `Colore · ${name}` },
-          },
-          variants.map(([label, src]) =>
-            createEl('option', { attrs: { value: sanitizeHref(src, '') }, text: label })
-          )
-        );
-        const media = createEl('div', { className: 'merch-card__media' }, [
-          createEl('img', {
-            attrs: {
-              src: sanitizeHref(photo, ''),
-              alt: `${name} · ${color}`,
-              loading: 'lazy',
-              decoding: 'async',
-            },
-          }),
-        ]);
-        const heading = createEl('div', { className: 'merch-card__heading' }, [
-          createEl('div', {}, [
-            createEl('span', { className: 'kicker', text: category }),
-            createEl('h3', { text: name }),
-          ]),
-          createEl('strong', { className: 'merch-price', text: merchCurrency.format(price) }),
-        ]);
-        const body = createEl('div', { className: 'merch-card__body' }, [
-          heading,
-          description ? createEl('p', { text: description }) : null,
-          createEl('label', { className: 'merch-variant' }, [createEl('span', { text: 'Colore' }), selectEl]),
-          createEl('p', { text: `Taglie: ${MERCH_SIZES.join(' · ')}` }),
-          createEl(
-            'a',
-            {
-              className: 'btn btn-primary',
-              attrs: {
-                href: sanitizeHref(url || MERCH_STORE_URL, MERCH_STORE_URL),
-                target: '_blank',
-                rel: 'noopener noreferrer',
-                'aria-label': `Scopri ${name} nello store ufficiale`,
-              },
-            },
-            ['Scopri il prodotto ', createEl('span', { attrs: { 'aria-hidden': 'true' }, text: '↗' })]
-          ),
-        ]);
-        return createEl('article', { className: 'merch-card panel', attrs: { 'data-reveal': '' } }, [media, body]);
-      })
-    );
-    observeReveals(merchGrid);
-  }
-
   $('badge-finish-picker')?.addEventListener(
     'click',
     (e) => {
@@ -1615,64 +1551,6 @@ export function initVibeApp() {
     },
     { signal }
   );
-
-  $('hoodie-color-picker')?.addEventListener(
-    'click',
-    (e) => {
-      const chip = e.target.closest('[data-hoodie-color]');
-      if (!chip) return;
-      const fill = chip.getAttribute('data-hoodie-color') || '#172554';
-      $('hoodie-svg-body')?.setAttribute('fill', fill);
-      document.querySelectorAll('#hoodie-color-picker .swatch-chip').forEach((c) => {
-        c.classList.toggle('is-active', c === chip);
-      });
-    },
-    { signal }
-  );
-
-  document.querySelectorAll('[data-merch-sizes]').forEach((group) => {
-    group.addEventListener(
-      'click',
-      (e) => {
-        const btn = e.target.closest('.size-btn');
-        if (!btn) return;
-        group.querySelectorAll('.size-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
-      },
-      { signal }
-    );
-  });
-
-  document.querySelectorAll('[data-merch-notify]').forEach((btn) => {
-    btn.addEventListener(
-      'click',
-      () => {
-        const item = btn.getAttribute('data-merch-notify') || 'Merch VIBE';
-        const card = btn.closest('article');
-        const size = card?.querySelector('.size-btn.is-active')?.textContent || 'M';
-        showToast(`Avviso Drop salvato: ${item} (Taglia ${size})`);
-      },
-      { signal }
-    );
-  });
-
-  document.querySelectorAll('[data-store-link]').forEach((link) => {
-    link.href = MERCH_STORE_URL;
-  });
-  const merchCurrency = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' });
-  const merchSchool = $('merch-school');
-  if (merchSchool && merchGrid) {
-    Object.keys(MERCH_CATALOG).forEach((school) => merchSchool.add(new Option(school, school)));
-    merchSchool.addEventListener('change', renderMerch, { signal });
-    merchGrid.addEventListener('change', (event) => {
-      const variant = event.target.closest('[data-merch-photo]');
-      if (!variant) return;
-      const card = variant.closest('.merch-card');
-      const photo = card.querySelector('img');
-      photo.src = sanitizeHref(variant.value, '');
-      photo.alt = card.querySelector('h3').textContent + ' · ' + variant.selectedOptions[0].textContent;
-    }, { signal });
-    renderMerch();
-  }
 
   // ==================== SEGNALAZIONI & TICKET BOARD ====================
   $('seg-plesso-chips')?.addEventListener(
@@ -2123,9 +2001,9 @@ export function initVibeApp() {
 
   observeReveals(document);
   const initialHash = window.location.hash.replace('#', '').trim();
-  if (initialHash === 'badgecover' || initialHash === 'merchandising') {
+  if (initialHash === 'badgecover') {
     navigateTo('badge', false);
-    requestAnimationFrame(() => $(initialHash).scrollIntoView());
+    requestAnimationFrame(() => $('badgecover')?.scrollIntoView());
   } else if (initialHash === 'uniklas-screens' || initialHash === 'uniklas-roadmap') {
     navigateTo('uniklas', false);
     requestAnimationFrame(() => $(initialHash)?.scrollIntoView());
